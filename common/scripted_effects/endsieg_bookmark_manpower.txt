@@ -1,0 +1,126 @@
+# Country scope, once at scenario start. Values ending in _k are thousands of people.
+endsieg_balance_bookmark_reserve = {
+	set_temp_variable = { endsieg_reserve_core_k = 0 }
+	every_owned_state = {
+		limit = { is_controlled_by = PREV is_core_of = PREV }
+		add_to_temp_variable = { endsieg_reserve_core_k = state_population_k }
+	}
+
+	# Immediate replacements become scarcer with years of continuous fighting.
+	# welcome.35 supplies the historical days at war for each belligerent.
+	set_temp_variable = { endsieg_reserve_share = 0.015 }
+	if = {
+		limit = { has_war = yes }
+		set_temp_variable = { endsieg_reserve_share = 0.012 }
+		if = {
+			limit = { has_variable = war_exhaustion_variable }
+			if = {
+				limit = { check_variable = { war_exhaustion_variable > 1459 } }
+				set_temp_variable = { endsieg_reserve_share = 0.003 }
+			}
+			else_if = {
+				limit = { check_variable = { war_exhaustion_variable > 1094 } }
+				set_temp_variable = { endsieg_reserve_share = 0.005 }
+			}
+			else_if = {
+				limit = { check_variable = { war_exhaustion_variable > 729 } }
+				set_temp_variable = { endsieg_reserve_share = 0.008 }
+			}
+		}
+	}
+	multiply_temp_variable = { endsieg_reserve_core_k = endsieg_reserve_share }
+
+	# Also allow a replacement cadre for forces already deployed, including exiled forces.
+	set_temp_variable = { endsieg_reserve_cap_k = deployed_total_manpower_k }
+	multiply_temp_variable = { endsieg_reserve_cap_k = 0.1 }
+	add_to_temp_variable = { endsieg_reserve_cap_k = endsieg_reserve_core_k }
+	add_to_temp_variable = { endsieg_reserve_cap_k = 5 }
+
+	set_temp_variable = { endsieg_reserve_max_k = 1500 }
+	if = {
+		limit = { tag = GER }
+		if = {
+			limit = { has_start_date > 1945.1.1 }
+			set_temp_variable = { endsieg_reserve_max_k = 0 }
+		}
+		else_if = {
+			limit = { has_start_date > 1944.12.1 }
+			set_temp_variable = { endsieg_reserve_max_k = 25 }
+		}
+		else_if = {
+			limit = { has_start_date > 1944.1.1 }
+			set_temp_variable = { endsieg_reserve_max_k = 90 }
+		}
+		else_if = {
+			limit = { has_start_date > 1943.1.1 }
+			set_temp_variable = { endsieg_reserve_max_k = 250 }
+		}
+		else_if = {
+			limit = { has_start_date > 1942.1.1 }
+			set_temp_variable = { endsieg_reserve_max_k = 500 }
+		}
+		else_if = {
+			limit = { has_start_date > 1941.1.1 }
+			set_temp_variable = { endsieg_reserve_max_k = 800 }
+		}
+		else_if = {
+			limit = { has_start_date > 1939.1.1 }
+			set_temp_variable = { endsieg_reserve_max_k = 1000 }
+		}
+		else_if = {
+			limit = { has_start_date > 1935.1.1 }
+			set_temp_variable = { endsieg_reserve_max_k = 500 }
+		}
+		else_if = {
+			limit = { has_start_date > 1918.1.1 }
+			set_temp_variable = { endsieg_reserve_max_k = 250 }
+		}
+		else_if = {
+			limit = { has_start_date > 1915.1.1 }
+			set_temp_variable = { endsieg_reserve_max_k = 750 }
+		}
+	}
+	else_if = {
+		limit = { has_start_date > 1918.1.1 has_start_date < 1919.1.1 }
+		if = {
+			limit = { tag = AUH }
+			set_temp_variable = { endsieg_reserve_max_k = 175 }
+		}
+		else_if = {
+			limit = { tag = TUR }
+			set_temp_variable = { endsieg_reserve_max_k = 80 }
+		}
+		else_if = {
+			limit = { tag = BUL }
+			set_temp_variable = { endsieg_reserve_max_k = 35 }
+		}
+	}
+	else_if = {
+		limit = { has_start_date > 1945.1.1 }
+		if = {
+			limit = { tag = HUN }
+			set_temp_variable = { endsieg_reserve_max_k = 10 }
+		}
+		else_if = {
+			limit = { tag = ITA has_war_with = ENG }
+			set_temp_variable = { endsieg_reserve_max_k = 20 }
+		}
+	}
+	clamp_temp_variable = { var = endsieg_reserve_cap_k min = 0 max = endsieg_reserve_max_k }
+
+	# Whole-person script variables overflow above ~2.147M. Remove large excesses
+	# in batches before reading the exact free pool. Every ceiling is <= 1.5M.
+	set_temp_variable = { endsieg_reserve_pool_k = manpower_k }
+	while_loop_effect = {
+		limit = { check_variable = { endsieg_reserve_pool_k > 2000 } }
+		add_manpower = -500000
+		subtract_from_temp_variable = { endsieg_reserve_pool_k = 500 }
+	}
+	set_temp_variable = { endsieg_reserve_adjustment = endsieg_reserve_cap_k }
+	multiply_temp_variable = { endsieg_reserve_adjustment = 1000 }
+	if = {
+		limit = { has_manpower > var:endsieg_reserve_adjustment }
+		subtract_from_temp_variable = { endsieg_reserve_adjustment = has_manpower }
+		add_manpower = var:endsieg_reserve_adjustment
+	}
+}

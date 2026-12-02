@@ -201,6 +201,7 @@ GER_wilhelm_ritter_von_leeb = { set_character_flag = endsieg_character_managed }
 # END GENERATED ENDSIEG CHARACTER LIFECYCLE
 
 capital = 991
+set_global_flag = endsieg_bookmark_reserves_pending
 
 ######################## 1910
 
@@ -872,6 +873,7 @@ add_political_power = 1500
 			limit = { has_start_date < 1918.11.11 }
 			set_global_flag = endsieg_ww1_bookmark_wars_pending
 			endsieg_seed_ww1_bookmark_war = yes
+			endsieg_place_ww1_bookmark_trenches = yes
 		}
 	}
 
@@ -1391,6 +1393,11 @@ create_equipment_variant = {
 ######################## 1936
 
 1936.1.1 = {
+	# Collect the selected air and naval production until all starting OOBs have loaded.
+	if = {
+		limit = { has_start_date < 1945.3.21 }
+		set_global_flag = endsieg_collect_starting_production
+	}
 	# Research required by units or production already present in this order of battle.
 	if = {
 		limit = { NOT = { has_dlc = "By Blood Alone" } }
@@ -2663,7 +2670,6 @@ if = {
 	unlock_national_focus = GER_demand_sudetenland
 	unlock_national_focus = GER_first_vienna_award
 	unlock_national_focus = GER_fate_of_czechoslovakia
-	unlock_national_focus = GER_memel_ultimatum
 	unlock_national_focus = GER_the_four_year_plan
 	unlock_national_focus = GER_autarky_efforts
 	unlock_national_focus = GER_establish_buna_werke
@@ -3156,17 +3162,17 @@ if = {
 	add_to_faction = ROM
 	add_to_faction = HUN
 	add_to_faction = SLO
-	add_to_faction = CRO
 	add_to_faction = ITA
 	if = {
 		limit = { date < 1944.9.19 }
 		add_to_faction = FIN
 	}
-	add_to_faction = SER
-	add_to_faction = MNT
+	if = {
+		limit = { has_start_date < 1944.12.1 }
+		add_to_faction = MNT
+		add_to_faction = ALB
+	}
 
-	puppet = CRO
-	puppet = SER
 
     # Historical German occupation administrations active at this snapshot.
 	puppet = GEN
@@ -3256,9 +3262,6 @@ if = {
 	complete_national_focus = GER_the_four_year_plan
 	# Prerequisites of the historical 1941 focus path.
 	complete_national_focus = GER_re_establish_the_seekriegsleitung
-	complete_national_focus = GER_mass_production
-	complete_national_focus = GER_build_defense_industry
-	complete_national_focus = GER_war_production
 	complete_national_focus = GER_concentrated_armament_program
 	complete_national_focus = GER_establish_production_targets
 	complete_national_focus = GER_zentrale_planung
@@ -3275,7 +3278,6 @@ if = {
 	complete_national_focus = GER_anschluss
 	complete_national_focus = GER_demand_sudetenland
 	complete_national_focus = GER_first_vienna_award
-	complete_national_focus = GER_memel_ultimatum
 	complete_national_focus = GER_fate_of_czechoslovakia
 	complete_national_focus = GER_form_rome_berlin_axis
 	complete_national_focus = GER_molotov_ribbentrop_pact
@@ -3548,6 +3550,7 @@ if = {
 	}
 }
 }
+
 ######################## 1942
 
 1942.1.1 = {
@@ -4157,6 +4160,17 @@ if = {
 
 
 	endsieg_interwar_finalize_unit_offsets = yes
+}
+
+1943.9.9 = {
+	# Germany assumed the former Italian protectorates after the Italian armistice.
+	# Both were liberated before the December 1944 bookmark; guard creation by
+	# bookmark date rather than relying on cross-country end_puppet ordering.
+	if = {
+		limit = { has_start_date > 1943.9.8 has_start_date < 1944.12.1 }
+		puppet = ALB
+		puppet = MNT
+	}
 }
 
 ######################## 1944-1
@@ -5167,6 +5181,23 @@ if = {
 1939.8.14 = {
 	# Research required by units or production already present in this order of battle.
 	set_technology = { improved_infantry_weapons = 1 paratroopers = 1 popup = no }
+}
+
+1941.4.10 = {
+	puppet = CRO
+}
+
+1941.4.22 = {
+	# The German occupation administration ceased to exist with the liberation of Belgrade.
+	if = {
+		limit = { has_start_date < 1944.10.20 }
+		puppet = SER
+		add_to_faction = SER
+	}
+}
+
+1941.6.15 = {
+	add_to_faction = CRO
 }
 
 1941.7.2 = {

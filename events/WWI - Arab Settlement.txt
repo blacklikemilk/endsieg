@@ -36,7 +36,13 @@ country_event = {
 		if = {
 			limit = { 554 = { WWI_levant_handover_allowed = yes } NOT = { country_exists = SYR } NOT = { has_country_flag = WWI_british_iraqi_mandate } NOT = { IRQ = { has_country_flag = WWI_iraqi_monarchy } } }
 			every_state = {
-				limit = { OR = { state = 554 state = 677 state = 680 state = 1032 } WWI_levant_handover_allowed = yes }
+				limit = {
+					OR = {
+						AND = { OR = { state = 554 state = 677 state = 680 state = 1089 state = 1032 } WWI_levant_handover_allowed = yes }
+						AND = { OR = { state = 1089 state = 1032 } is_owned_and_controlled_by = SHA SHA = { is_ai = yes } }
+					}
+				}
+				if = { limit = { OR = { state = 1089 state = 1032 } } remove_core_of = SHA }
 				transfer_state_to = SYR
 			}
 			SYR = {
@@ -96,7 +102,7 @@ country_event = {
 		SYR = {
 			clr_country_flag = WWI_faisal_at_damascus
 			every_owned_state = {
-				limit = { OR = { state = 554 state = 677 state = 680 state = 1032 } OR = { is_controlled_by = SYR is_controlled_by = FRA } }
+				limit = { OR = { state = 554 state = 677 state = 680 state = 1089 state = 1032 } OR = { is_controlled_by = SYR is_controlled_by = FRA } }
 				transfer_state_to = FRA
 			}
 		}
@@ -216,7 +222,7 @@ country_event = {
 	immediate = {
 		SHA = {
 			every_owned_state = {
-				limit = { OR = { state = 1014 state = 854 state = 675 state = 857 state = 1060 } OR = { is_controlled_by = SHA is_controlled_by = NEJ } }
+				limit = { OR = { state = 1014 state = 854 state = 675 state = 1086 state = 857 state = 1060 state = 1032 state = 1089 } OR = { is_controlled_by = SHA is_controlled_by = NEJ } }
 				transfer_state_to = NEJ
 			}
 		}
@@ -248,7 +254,8 @@ country_event = {
 	}
 	mean_time_to_happen = { days = 1 }
 	immediate = {
-		675 = {
+		every_owned_state = {
+			limit = { OR = { state = 675 state = 1086 } is_controlled_by = ROOT }
 			if = { limit = { country_exists = IRQ } transfer_state_to = IRQ }
 			else = { transfer_state_to = ENG }
 		}
@@ -408,7 +415,7 @@ country_event = {
 			limit = { tag = ENG }
 			291 = { transfer_state_to = IRQ }
 			every_owned_state = {
-				limit = { OR = { state = 675 state = 676 } is_controlled_by = ENG }
+				limit = { OR = { state = 675 state = 676 state = 1086 state = 1087 state = 1088 state = 1090 } is_controlled_by = ENG }
 				transfer_state_to = IRQ
 			}
 			IRQ = {
@@ -583,7 +590,10 @@ country_event = {
 	mean_time_to_happen = { days = 1 }
 	immediate = {
 		676 = { WWI_place_under_british_administration = yes }
-		291 = { if = { limit = { WWI_mesopotamian_handover_allowed = yes } WWI_place_under_british_administration = yes } }
+		every_state = {
+			limit = { OR = { state = 291 state = 1087 state = 1088 state = 1090 } WWI_mesopotamian_handover_allowed = yes }
+			WWI_place_under_british_administration = yes
+		}
 	}
 	option = { name = ww1_levant.23.a }
 }
@@ -766,7 +776,7 @@ country_event = {
 	is_triggered_only = yes
 	immediate = {
 		every_owned_state = {
-			limit = { OR = { state = 291 state = 676 } WWI_mesopotamian_handover_allowed = yes }
+			limit = { OR = { state = 291 state = 676 state = 1087 state = 1088 state = 1090 } WWI_mesopotamian_handover_allowed = yes }
 			if = { limit = { country_exists = IRQ } transfer_state_to = IRQ }
 			else = { transfer_state_to = ENG }
 		}
@@ -835,4 +845,76 @@ country_event = {
 		}
 		if = { limit = { country_exists = EGY } annex_country = { target = EGY transfer_troops = no } }
 	}
+}
+
+# Succession in the Omani imamate after Salim's death.
+country_event = {
+	id = ww1_levant.34
+	hidden = yes
+	fire_only_once = yes
+	trigger = {
+		tag = IMO
+		date > 1920.7.29
+		date < 1954.5.1
+		has_country_leader = { character = IMO_salim_al_kharusi ruling_only = yes }
+		has_character = IMO_muhammad_khalili
+	}
+	mean_time_to_happen = { days = 1 }
+	immediate = {
+		retire_character = IMO_salim_al_kharusi
+		promote_character = { character = IMO_muhammad_khalili ideology = despotism }
+	}
+}
+
+country_event = {
+	id = ww1_levant.35
+	title = ww1_levant.35.t
+	desc = ww1_levant.35.d
+	picture = GFX_report_event_generic_sign_treaty2
+	fire_only_once = yes
+
+	trigger = {
+		tag = TUR
+		has_start_date < 1913.7.29
+		date > 1913.7.28
+		date < 1914.1.1
+		765 = { is_owned_and_controlled_by = TUR }
+		NOT = { country_exists = QAT }
+		ENG = { exists = yes NOT = { has_war_with = TUR } }
+	}
+	mean_time_to_happen = { days = 1 }
+
+	immediate = {
+		765 = {
+			remove_core_of = TUR
+			transfer_state_to = QAT
+		}
+	}
+	option = { name = ww1_levant.35.a }
+}
+
+country_event = {
+	id = ww1_levant.36
+	title = ww1_levant.36.t
+	desc = ww1_levant.36.d
+	picture = GFX_report_event_generic_sign_treaty2
+	fire_only_once = yes
+
+	trigger = {
+		tag = ENG
+		has_start_date < 1916.11.3
+		date > 1916.11.2
+		date < 1917.1.1
+		is_subject = no
+		has_capitulated = no
+		NOT = { has_war_with = QAT }
+		765 = { is_owned_and_controlled_by = QAT }
+		QAT = {
+			OR = { is_subject_of = ENG AND = { is_subject = no is_in_faction = no } }
+		}
+	}
+	mean_time_to_happen = { days = 1 }
+
+	immediate = { 765 = { transfer_state_to = ENG } }
+	option = { name = ww1_levant.36.a }
 }

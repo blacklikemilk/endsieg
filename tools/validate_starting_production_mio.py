@@ -144,9 +144,13 @@ def main():
         for order in permutations(german_mios):
             assert select(effect, order) == GERMAN[suffix], (suffix, order)
             checks += 1
-    # Every existing history call must still resolve to one definition.
+    # Land lines live in OOBs. Aircraft and ship OOBs select a startup queue.
     calls = 0
-    for path in (root / 'history/units').glob('*.txt'):
+    production_sources = list((root / 'history/units').glob('*.txt'))
+    production_sources.extend(root / 'common/scripted_effects' / name for name in (
+        'endsieg_starting_air_production.txt', 'endsieg_starting_naval_production.txt',
+    ))
+    for path in production_sources:
         text = path.read_text(encoding='utf-8-sig')
         if 'endsieg_select_starting_mio_' not in text:
             continue

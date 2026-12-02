@@ -29,7 +29,7 @@ ap.add_argument('--report',type=Path)
 args=ap.parse_args();R=args.repo;V=args.vanilla
 checks=0
 cfg = {'groups': [{'stat': 'production_factory_max_efficiency_factor',
-             'base': -0.15,
+             'base': -0.25,
              'sources': {'early_machine_tools': 0.03,
                          'improved_early_machine_tools': 0.03,
                          'advanced_early_machine_tools': 0.03,
@@ -410,6 +410,12 @@ def nodes(p):return u.read(p)[2]
 def tree(p):return {n.key:n for n in nodes(p)[0].children}
 after=tree(R/'common/technologies/industry.txt');native=tree(V/'common/technologies/industry.txt')
 check(list(PROTECTED)==list(after),'technology IDs/order preserved')
+for line, other in [('flexible_line', 'streamlined_line'), ('streamlined_line', 'flexible_line')]:
+ guard = child(after[line], 'allow')
+ expected = parse('allow = { NOT = { is_researching_technology = ' + other + ' } }')[0]
+ check(ast(guard) == ast(expected), line + ' excludes simultaneous research of ' + other)
+ # Compare the remaining fields to the original progression fingerprints below.
+ after[line].value.remove(guard)
 watched=set(cfg['watched']);stat_changes=cfg['stat_changes']
 for k,n in after.items():
  new=deepcopy(n)

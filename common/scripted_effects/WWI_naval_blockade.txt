@@ -43,28 +43,29 @@ WW1_update_north_sea_blockade = {
    set_country_flag = WW1_blockade_migration_done
    if = { limit = { country_exists = ENG has_war_with = ENG OR = { has_global_flag = north_sea_blockade has_idea = blockade ENG = { has_completed_focus = EN1_north_sea_blockade } has_start_date > 1914.8.3 } } set_global_flag = WW1_blockade_authorized }
   }
-  # An existing penalty is evidence of enforcement; authorization alone is not.
   if = {
-   limit = { has_idea = blockade has_global_flag = WW1_blockade_authorized country_exists = ENG has_war_with = ENG NOT = { is_in_faction_with = ENG } }
-   set_country_flag = WW1_blockade_enforcement_observed
-  }
-  if = {
-   limit = { has_global_flag = WW1_blockade_authorized country_exists = ENG has_war_with = ENG NOT = { is_in_faction_with = ENG } ENG = { OR = { has_naval_control = 16 has_naval_control = 173 } } }
-   set_global_flag = north_sea_blockade
-   if = { limit = { NOT = { has_idea = blockade } } add_ideas = blockade }
-   set_country_flag = WW1_blockade_enforcement_observed
+   limit = { WW1_naval_war_open = yes has_global_flag = WW1_blockade_authorized NOT = { is_in_faction_with = ENG } }
+   if = {
+    limit = { WW1_germany_dominates_north_sea_approaches = yes }
+    if = {
+     limit = { has_idea = blockade }
+     set_country_flag = WW1_blockade_enforcement_observed
+     remove_ideas = blockade
+    }
+    if = { limit = { has_country_flag = WW1_blockade_enforcement_observed } set_country_flag = WW1_blockade_enforcement_lapsed }
+    clr_global_flag = north_sea_blockade
+   }
+   else = {
+    # An ordered blockade also holds in contested waters.
+    set_global_flag = north_sea_blockade
+    if = { limit = { NOT = { has_idea = blockade } } add_ideas = blockade }
+    set_country_flag = WW1_blockade_enforcement_observed
+   }
   }
   else = {
-   if = { limit = { has_global_flag = north_sea_blockade } clr_global_flag = north_sea_blockade }
+   clr_global_flag = WW1_blockade_authorized
+   clr_global_flag = north_sea_blockade
    if = { limit = { has_idea = blockade } remove_ideas = blockade }
-   if = {
-    limit = { has_country_flag = WW1_blockade_enforcement_observed has_global_flag = WW1_blockade_authorized country_exists = ENG has_war_with = ENG NOT = { is_in_faction_with = ENG } }
-    set_country_flag = WW1_blockade_enforcement_lapsed
-   }
-   if = { limit = { OR = { NOT = { country_exists = ENG } NOT = { has_war_with = ENG } is_in_faction_with = ENG } } clr_global_flag = WW1_blockade_authorized }
-  }
-  if = {
-   limit = { NOT = { has_global_flag = WW1_blockade_authorized } }
    clr_country_flag = WW1_blockade_enforcement_observed
    clr_country_flag = WW1_blockade_enforcement_lapsed
   }
