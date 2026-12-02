@@ -1714,44 +1714,27 @@ if = {
 
     on_daily_GER = {
         effect = {
-            # The civil Reichskommissariat replaced the military administration
-            # of Belgium and Northern France on 13 July 1944. Do not create it
-            # for bookmarks after its December 1944 replacement.
             if = {
                 limit = {
                     has_government = fascism
                     NOT = { country_exists = RKB }
-                    date > 1944.7.12
-                    date < 1944.12.15
                     NOT = { has_country_flag = endsieg_RKB_formed }
+                    date > 1944.7.17 date < 1944.12.15
                     has_full_control_of_state = 6
                     has_full_control_of_state = 29
                     has_full_control_of_state = 34
                 }
                 endsieg_form_rkb = yes
             }
+            if = { limit = { has_subject = RKB } RKB = { endsieg_refresh_western_occupation_leader = yes } }
+            if = { limit = { has_subject = MFR } MFR = { endsieg_refresh_western_occupation_leader = yes } }
+        }
+    }
 
-            # Restore each part of the administration once Allied troops have liberated it.
-            if = {
-                limit = { date > 1944.12.14 has_subject = RKB }
-                RKB = {
-                    every_owned_state = {
-                        limit = {
-                            OR = { state = 6 state = 29 state = 34 state = 1009 }
-                            controller = {
-                                has_full_control_of_state = PREV
-                                NOT = { tag = GER }
-                                NOT = { is_subject_of = GER }
-                                NOT = { is_in_faction_with = GER }
-                                OR = { tag = BEL tag = FRA tag = ENG is_in_faction_with = ENG }
-                            }
-                        }
-                        if = { limit = { state = 6 } remove_core_of = RKB }
-                        if = { limit = { state = 29 } transfer_state_to = FRA }
-                        else = { transfer_state_to = BEL }
-                    }
-                }
-            }
+    on_weekly_GER = {
+        effect = {
+            if = { limit = { has_subject = RKB } RKB = { endsieg_restore_western_occupation_states = yes } }
+            if = { limit = { has_subject = MFR } MFR = { endsieg_restore_western_occupation_states = yes } }
         }
     }
 
@@ -1782,6 +1765,13 @@ if = {
     # until the capitulation callbacks have finished, even in a wider war.
     on_capitulation = {
         effect = {
+            if = {
+                limit = {
+                    tag = BEL
+                    FROM = { tag = GER has_government = fascism has_country_flag = endsieg_french_armistice_zones }
+                }
+                GER = { endsieg_establish_brussels_command = yes }
+            }
             if = {
                 limit = {
                     date < 1936.1.1

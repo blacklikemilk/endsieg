@@ -214,7 +214,21 @@ FRA_vichy_france = {
 
 		timeout_effect = {
 			transfer_navy = { target = GER }
-			GER = { annex_country = { target = ROOT } }
+			every_owned_state = {
+				limit = { OR = { endsieg_in_southern_german_sector = yes endsieg_in_southern_italian_sector = yes } }
+				set_state_flag = endsieg_anton_handover
+			}
+			GER = {
+				annex_country = { target = ROOT }
+				every_state = {
+					limit = { has_state_flag = endsieg_anton_handover }
+					clr_state_flag = endsieg_anton_handover
+					if = {
+						limit = { is_owned_by = GER is_fully_controlled_by = GER }
+						endsieg_assign_anton_state = yes
+					}
+				}
+			}
 			if = {
 				limit = {
 					NOT = { has_country_flag = scuttled_fleet }

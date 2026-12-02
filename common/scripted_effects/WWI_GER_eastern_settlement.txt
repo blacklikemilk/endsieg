@@ -1,0 +1,41 @@
+# Use the same signatory preference as the Brest offer.
+WW1_eastern_send_lesser_terms = {
+	set_country_flag = { flag = WW1_eastern_offer_pending days = 30 }
+	if = {
+		limit = { SOV = { WW1_eastern_russian_belligerent = yes } }
+		SOV = { WW1_eastern_receive_lesser_terms = { TERMS = $TERMS$ } }
+	}
+	else = { RIE = { WW1_eastern_receive_lesser_terms = { TERMS = $TERMS$ } } }
+}
+
+WW1_eastern_receive_lesser_terms = {
+	clr_country_flag = WW1_eastern_terms_baltic
+	clr_country_flag = WW1_eastern_terms_armistice
+	set_country_flag = { flag = WW1_eastern_terms_$TERMS$ days = 30 }
+	country_event = { id = ww1_eastern_settlement.1 }
+}
+
+# Russian signatory scope. Only expressly ceded, signatory-owned states change hands.
+WW1_eastern_accept_lesser_terms = {
+	set_global_flag = WW1_eastern_separate_peace_signed
+	clr_global_flag = RUS_ww1_brest_negotiations
+	clr_country_flag = RUS_ww1_brest_queued
+	clr_country_flag = RUS_ww1_brest_offer_received
+	clr_country_flag = RUS_ww1_brest_limited_offer
+	clr_country_flag = RUS_ww1_brest_advance_authorized
+	if = {
+		limit = { has_idea = RUS_ww1_brest_demobilising_army }
+		remove_ideas = RUS_ww1_brest_demobilising_army
+	}
+	if = {
+		limit = { has_country_flag = WW1_eastern_terms_baltic }
+		if = { limit = { owns_state = 190 } GER = { transfer_state = 190 } }
+		if = { limit = { owns_state = 808 } GER = { transfer_state = 808 } }
+	}
+	if = { limit = { is_in_faction = yes } leave_faction = yes }
+	RUS_ww1_enforce_brest_peace = yes
+	GER = {
+		clr_country_flag = WW1_eastern_offer_pending
+		country_event = { id = ww1_eastern_settlement.2 }
+	}
+}

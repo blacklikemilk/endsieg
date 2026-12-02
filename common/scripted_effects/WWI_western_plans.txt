@@ -83,10 +83,54 @@ WW1_western_plan_begin = {
 	}
 }
 
+WW1_western_plan_offer_dutch_choice = {
+	if = {
+		limit = { WW1_western_plan_may_offer_dutch_choice = yes }
+		set_country_flag = WW1_western_plan_dutch_question_sent
+		country_event = { id = ww1_western_plans.6 }
+	}
+}
+
+WW1_western_plan_execute_dutch_order = {
+	if = {
+		limit = {
+			has_country_flag = WW1_1914_attack_netherlands
+			WW1_western_plan_may_invade_holland = yes
+			has_war_with = FRA
+			OR = { has_war_with = BEL has_country_flag = WW1_western_plan_schlieffen_conversion_used }
+		}
+		declare_war_on = { target = HOL type = ww1_great_war }
+	}
+}
+
+WW1_western_plan_switch_to_schlieffen = {
+	set_country_flag = WW1_western_plan_schlieffen_conversion_used
+	clr_global_flag = kronprinz_plan
+	set_global_flag = schlieffen_plan
+	if = { limit = { NOT = { has_war_with = BEL } } declare_war_on = { target = BEL type = ww1_great_war } }
+	if = {
+		limit = { LUX = { exists = yes NOT = { has_war_with = GER } NOT = { is_in_faction_with = GER } NOT = { is_subject_of = GER } NOT = { has_non_aggression_pact_with = GER } } }
+		declare_war_on = { target = LUX type = ww1_great_war }
+	}
+	if = {
+		limit = { NOT = { has_war_with = ENG } }
+		ENG = { declare_war_on = { target = GER type = ww1_great_war } }
+	}
+	# On the standing front the existing sector orders and reward history persist.
+	if = {
+		limit = { WW1_western_frontline_available = no has_country_flag = WW1_western_plan_in_progress }
+		WW1_western_frontline_clear_timetable = yes
+		clr_country_flag = WW1_western_plan_started
+		clr_country_flag = WW1_western_plan_in_progress
+	}
+	WW1_western_plan_begin = yes
+	WW1_western_plan_offer_dutch_choice = yes
+}
+
 WW1_western_plan_open_selected_offensive = {
 	if = {
 		limit = {
-			has_completed_focus = GE1_schlieffen_plan
+			OR = { has_completed_focus = GE1_schlieffen_plan has_country_flag = WW1_western_plan_schlieffen_conversion_used }
 			has_global_flag = schlieffen_plan
 			OR = {
 				has_war_with = BEL

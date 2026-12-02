@@ -1,0 +1,88 @@
+# Country scope: the Russian government that can sign for this front.
+WW1_eastern_russian_belligerent = {
+	OR = { tag = RIE tag = SOV }
+	exists = yes
+	is_subject = no
+	has_war_with = GER
+	NOT = { is_in_faction_with = GER }
+}
+
+# German scope; the focus also unlocks the category in existing campaigns.
+WW1_eastern_settlement_open = {
+	tag = GER
+	has_completed_focus = GE1_D_eastern_peace_framework
+	has_start_date < 1919.1.1
+	date < 1936.1.1
+	has_capitulated = no
+	NOT = { has_global_flag = treaty_of_brest_litovsk }
+	NOT = { has_global_flag = WW1_eastern_separate_peace_signed }
+	NOT = { has_global_flag = WW1_CP_final_settlement_signed }
+	NOT = { has_global_flag = player_wants_custom_peacedeals }
+	NOT = { has_global_flag = compiegne }
+	NOT = { has_global_flag = kaiserschlachtvictory }
+	NOT = { has_global_flag = central_powers_victory }
+	OR = {
+		RIE = { WW1_eastern_russian_belligerent = yes }
+		SOV = { WW1_eastern_russian_belligerent = yes }
+	}
+}
+
+WW1_eastern_can_send_terms = {
+	NOT = { has_country_flag = WW1_eastern_offer_pending }
+	NOT = { has_country_flag = WW1_eastern_talks_suspended }
+	NOT = {
+		any_country = {
+			WW1_eastern_russian_belligerent = yes
+			has_country_flag = RUS_ww1_brest_queued
+			NOT = { has_country_flag = { flag = RUS_ww1_brest_queued days > 30 } }
+		}
+	}
+}
+
+WW1_eastern_holds_city = {
+	OR = {
+		controls_province = $CITY$
+		any_country = {
+			controls_province = $CITY$
+			OR = {
+				is_subject_of = GER
+				AND = {
+					is_in_faction_with = GER
+					has_war_together_with = GER
+				}
+			}
+		}
+	}
+}
+
+WW1_eastern_initial_advance = {
+	OR = {
+		WW1_eastern_holds_city = { CITY = 3544 } # Warsaw
+		WW1_eastern_holds_city = { CITY = 3320 } # Vilnius
+	}
+}
+
+WW1_eastern_baltic_advance = {
+	WW1_eastern_holds_city = { CITY = 3544 }
+	WW1_eastern_holds_city = { CITY = 9340 } # Riga
+}
+
+WW1_eastern_full_advance = {
+	WW1_eastern_holds_city = { CITY = 3544 }
+	WW1_eastern_holds_city = { CITY = 3320 }
+	# Any two of Riga, Minsk and Kyiv.
+	OR = {
+		AND = {
+			WW1_eastern_holds_city = { CITY = 9340 }
+			WW1_eastern_holds_city = { CITY = 11370 }
+		}
+		AND = {
+			WW1_eastern_holds_city = { CITY = 11370 }
+			WW1_eastern_holds_city = { CITY = 525 }
+		}
+		AND = {
+			WW1_eastern_holds_city = { CITY = 525 }
+			WW1_eastern_holds_city = { CITY = 9340 }
+		}
+	}
+}

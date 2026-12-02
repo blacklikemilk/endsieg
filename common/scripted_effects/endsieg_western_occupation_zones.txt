@@ -1,0 +1,154 @@
+# Both countries register their commanders in history, including dormant tags.
+endsieg_refresh_western_occupation_leader = {
+	if = {
+		limit = { tag = RKB }
+		if = {
+			limit = { date < 1944.7.18 }
+			if = {
+				limit = { NOT = { has_cosmetic_tag = RKB_military_administration } }
+				set_cosmetic_tag = RKB_military_administration
+			}
+			if = {
+				limit = { NOT = { has_country_leader = { character = RKB_alexander_von_falkenhausen ruling_only = yes } } }
+				promote_character = RKB_alexander_von_falkenhausen
+			}
+		}
+		else = {
+			if = { limit = { has_cosmetic_tag = RKB_military_administration } drop_cosmetic_tag = yes }
+			if = {
+				limit = { NOT = { has_country_leader = { character = RKB_josef_grohe ruling_only = yes } } }
+				promote_character = RKB_josef_grohe
+			}
+		}
+	}
+	else_if = {
+		limit = { tag = MFR }
+		if = {
+			limit = { date < 1940.10.25 }
+			if = {
+				limit = { NOT = { has_country_leader = { character = MFR_alfred_streccius ruling_only = yes } } }
+				promote_character = MFR_alfred_streccius
+			}
+		}
+		else_if = {
+			limit = { date < 1942.2.13 }
+			if = {
+				limit = { NOT = { has_country_leader = { character = MFR_otto_von_stulpnagel ruling_only = yes } } }
+				promote_character = MFR_otto_von_stulpnagel
+			}
+		}
+		else_if = {
+			limit = { date < 1944.7.22 }
+			if = {
+				limit = { NOT = { has_country_leader = { character = MFR_carl_heinrich_von_stulpnagel ruling_only = yes } } }
+				promote_character = MFR_carl_heinrich_von_stulpnagel
+			}
+		}
+		else = {
+			if = {
+				limit = { NOT = { has_country_leader = { character = MFR_karl_kitzinger ruling_only = yes } } }
+				promote_character = MFR_karl_kitzinger
+			}
+		}
+	}
+}
+
+# German country scope, after the armistice has finished placing the Vichy government.
+endsieg_establish_western_zones = {
+	if = {
+		limit = { tag = GER has_government = fascism }
+		set_country_flag = endsieg_french_armistice_zones
+		if = {
+			limit = {
+				ITA = { exists = yes has_capitulated = no has_war_with = FRA has_war_together_with = GER NOT = { has_war_with = GER } }
+				735 = {
+					owner = { OR = { original_tag = FRA tag = EFR tag = GER } }
+					controller = { OR = { original_tag = FRA tag = EFR tag = ITA tag = GER } }
+				}
+			}
+			735 = { transfer_state_to = ITA }
+		}
+		if = {
+			limit = {
+				NOT = { country_exists = MFR }
+				NOT = { has_country_flag = endsieg_MFR_formed }
+				has_full_control_of_state = 16
+				16 = { OR = { is_owned_by = GER owner = { original_tag = FRA } } }
+			}
+			16 = { add_core_of = MFR transfer_state_to = MFR }
+			MFR = { save_event_target_as = endsieg_rk_subject }
+			endsieg_install_reichskommissariat = yes
+			set_country_flag = endsieg_MFR_formed
+			every_controlled_state = {
+				limit = {
+					endsieg_in_paris_occupation_zone = yes
+					is_fully_controlled_by = GER
+					OR = { is_owned_by = GER owner = { original_tag = FRA NOT = { has_country_flag = vichy_france } } }
+				}
+				transfer_state_to = MFR
+			}
+			MFR = { endsieg_refresh_western_occupation_leader = yes }
+		}
+		endsieg_establish_brussels_command = yes
+	}
+}
+
+endsieg_establish_brussels_command = {
+	if = {
+		limit = {
+			NOT = { country_exists = RKB }
+			NOT = { has_country_flag = endsieg_RKB_formed }
+			has_full_control_of_state = 6
+			6 = { OR = { is_owned_by = GER is_owned_by = BEL } }
+		}
+		6 = { add_core_of = RKB transfer_state_to = RKB }
+		RKB = { save_event_target_as = endsieg_rk_subject }
+		endsieg_install_reichskommissariat = yes
+		set_country_flag = endsieg_RKB_formed
+		RKB = { endsieg_refresh_western_occupation_leader = yes }
+	}
+	if = {
+		limit = { has_subject = RKB }
+		every_controlled_state = {
+			limit = {
+				OR = { state = 29 state = 34 state = 1009 }
+				is_fully_controlled_by = GER
+				OR = { is_owned_by = GER is_owned_by = BEL owner = { original_tag = FRA } }
+			}
+			transfer_state_to = RKB
+		}
+	}
+}
+
+endsieg_restore_western_occupation_states = {
+	every_owned_state = {
+		limit = {
+			OR = {
+				state = 6 state = 29 state = 34 state = 1009
+				endsieg_in_paris_occupation_zone = yes
+				endsieg_in_southern_german_sector = yes
+				endsieg_in_southern_italian_sector = yes
+			}
+			endsieg_western_state_liberated = yes
+		}
+		if = { limit = { state = 6 } remove_core_of = RKB }
+		if = { limit = { state = 16 } remove_core_of = MFR }
+		if = { limit = { OR = { state = 6 state = 34 state = 1009 } } transfer_state_to = BEL }
+		else = { transfer_state_to = FRA }
+	}
+}
+
+# State scope. Called for former Vichy possessions taken by Germany under Case Anton.
+endsieg_assign_anton_state = {
+	if = {
+		limit = {
+			endsieg_in_southern_italian_sector = yes
+			ITA = { exists = yes is_in_faction_with = GER has_capitulated = no NOT = { has_war_with = GER } }
+		}
+		transfer_state_to = ITA
+	}
+	else_if = {
+		limit = { MFR = { exists = yes is_subject_of = GER } }
+		transfer_state_to = MFR
+	}
+}

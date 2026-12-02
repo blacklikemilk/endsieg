@@ -261,7 +261,32 @@ RUS_ww1_queue_brest_offer = {
         clr_country_flag = RUS_ww1_brest_queued
         clr_country_flag = RUS_ww1_brest_offer_received
         clr_country_flag = RUS_ww1_brest_limited_offer
+        clr_country_flag = RUS_ww1_brest_advance_authorized
     }
+}
+
+# Germany calls this from the eastern-settlement decision after its advance
+# has met that decision's threshold. The signatory remains the country that
+# actually controls Russia's government, so the existing Brest effects and
+# ratification event retain their normal scope.
+WW1_GER_authorize_brest_from_advance = {
+    if = {
+        limit = {
+            WW1_eastern_settlement_open = yes
+            WW1_eastern_can_send_terms = yes
+            WW1_eastern_full_advance = yes
+        }
+        if = {
+            limit = { SOV = { WW1_eastern_russian_belligerent = yes } }
+            SOV = { RUS_ww1_receive_advance_brest_offer = yes }
+        }
+        else = { RIE = { RUS_ww1_receive_advance_brest_offer = yes } }
+    }
+}
+
+RUS_ww1_receive_advance_brest_offer = {
+    set_country_flag = { flag = RUS_ww1_brest_advance_authorized days = 30 }
+    RUS_ww1_queue_brest_offer = yes
 }
 
 RUS_ww1_establish_transcaucasian_protectorate = {

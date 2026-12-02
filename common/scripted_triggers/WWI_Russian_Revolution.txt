@@ -31,11 +31,21 @@ RUS_ww1_brest_coalition_member = {
     }
 }
 
+# Set by Germany's eastern-settlement decision. This wrapper lets callers use
+# a normal scripted trigger while the authorization remains a clearable flag.
+RUS_ww1_brest_advance_authorized = {
+    has_country_flag = RUS_ww1_brest_advance_authorized
+}
+
 # A recorded German war survives the source country's annexation. It remains
 # pending only while a German treaty is still a coherent diplomatic outcome.
 RUS_ww1_brest_pending = {
     country_exists = GER
     GER = { has_capitulated = no }
+    # A lesser eastern agreement has already settled this front; do not
+    # re-open the historical Brest dispatch afterwards.
+    NOT = { has_global_flag = WW1_eastern_separate_peace_signed }
+    GER = { NOT = { has_country_flag = WW1_eastern_offer_pending } }
     NOT = { is_in_faction_with = GER }
     NOT = { has_global_flag = player_wants_custom_peacedeals }
     NOT = { has_global_flag = kaiserschlachtvictory }
@@ -55,6 +65,8 @@ RUS_ww1_brest_historical_talks = {
     has_global_flag = october_revolution
     NOT = { has_global_flag = { flag = october_revolution days < 7 } }
     NOT = { has_global_flag = treaty_of_brest_litovsk }
+    NOT = { has_global_flag = WW1_eastern_separate_peace_signed }
+    GER = { NOT = { has_country_flag = WW1_eastern_offer_pending } }
     NOT = { has_global_flag = WW1_CP_final_settlement_signed }
     has_war_with = GER
     RUS_ww1_brest_pending = yes
@@ -63,10 +75,10 @@ RUS_ww1_brest_historical_talks = {
 RUS_ww1_brest_ready = {
     exists = yes
     NOT = { has_global_flag = WW1_CP_final_settlement_signed }
-    has_start_date < 1918.1.1
     date < 1936.1.1
-    has_global_flag = welcome_event_WW1_active
     NOT = { has_global_flag = treaty_of_brest_litovsk }
+    NOT = { has_global_flag = WW1_eastern_separate_peace_signed }
+    GER = { NOT = { has_country_flag = WW1_eastern_offer_pending } }
     NOT = { has_global_flag = player_wants_custom_peacedeals }
     NOT = { has_global_flag = kaiserschlachtvictory }
     NOT = { has_global_flag = central_powers_victory }
@@ -76,30 +88,38 @@ RUS_ww1_brest_ready = {
     NOT = { is_in_faction_with = GER }
     OR = {
         AND = {
-            tag = SOV
-            has_government = communism
-            OR = { has_global_flag = RUS_ww1_brest_negotiations has_war_with = GER }
+            RUS_ww1_brest_advance_authorized = yes
+            WW1_eastern_russian_belligerent = yes
+            GER = { WW1_eastern_settlement_open = yes }
+        }
+        AND = {
+            has_start_date < 1918.1.1
+            has_global_flag = welcome_event_WW1_active
             OR = {
                 AND = {
-                    has_capitulated = no
-                    has_global_flag = { flag = october_revolution days > 45 }
+                    tag = SOV
+                    has_government = communism
+                    OR = { has_global_flag = RUS_ww1_brest_negotiations has_war_with = GER }
                     OR = {
-                        RUS_ww1_brest_historical_talks = no
-                        has_global_flag = RUS_ww1_brest_early_terms_accepted
-                        NOT = { date < 1918.3.3 }
+                        AND = {
+                            has_capitulated = no
+                            has_global_flag = { flag = october_revolution days > 45 }
+                            OR = {
+                                RUS_ww1_brest_historical_talks = no
+                                has_global_flag = RUS_ww1_brest_early_terms_accepted
+                                NOT = { date < 1918.3.3 }
+                            }
+                        }
+                        AND = { has_capitulated = yes has_war_with = GER }
                     }
                 }
                 AND = {
+                    tag = RIE
+                    RUS_ww1_historical_revolution_allowed = yes
                     has_capitulated = yes
                     has_war_with = GER
                 }
             }
-        }
-        AND = {
-            tag = RIE
-            RUS_ww1_historical_revolution_allowed = yes
-            has_capitulated = yes
-            has_war_with = GER
         }
     }
 }
