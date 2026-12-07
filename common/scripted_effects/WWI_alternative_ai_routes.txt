@@ -42,10 +42,54 @@ WW1_initialize_alternative_ai_routes = {
   } }
   JAP = { if = { limit = { is_ai = yes has_focus_tree = JAP_ww1_focus NOT = { has_country_flag = WW1_AI_routes_initialized } NOT = { OR = { has_country_flag = JP1_R_entente_alignment has_country_flag = JP1_R_asian_alignment has_country_flag = JP1_R_german_alignment has_country_flag = JP1_R_neutrality } } }
    set_country_flag = WW1_AI_routes_initialized
-   random_list = {
-    100 = { modifier = { factor = 0 OR = { has_completed_focus = JP1_R_commit_asian_faction has_completed_focus = JP1_R_commit_british_alignment has_completed_focus = JP1_R_commit_german_alignment has_completed_focus = JP1_R_elder_statesmen has_completed_focus = JP1_R_imperial_compromise has_completed_focus = JP1_R_military_cabinet } } set_country_flag = WW1_AI_JAP_constitutional }
-    100 = { modifier = { factor = 0 OR = { has_completed_focus = JP1_R_commit_british_alignment has_completed_focus = JP1_R_commit_german_alignment has_completed_focus = JP1_R_commit_neutrality has_completed_focus = JP1_R_constitutional_movement has_completed_focus = JP1_R_elder_statesmen has_completed_focus = JP1_R_imperial_compromise } } set_country_flag = WW1_AI_JAP_military }
-    100 = { modifier = { factor = 0 OR = { has_completed_focus = JP1_R_commit_asian_faction has_completed_focus = JP1_R_commit_british_alignment has_completed_focus = JP1_R_commit_neutrality has_completed_focus = JP1_R_constitutional_movement has_completed_focus = JP1_R_elder_statesmen has_completed_focus = JP1_R_military_cabinet } } set_country_flag = WW1_AI_JAP_compromise }
+   # Bookmark focuses can close every alternative, notably the elder statesmen in 1914.
+   set_temp_variable = { WW1_AI_JAP_constitutional_weight = 100 }
+   if = {
+    limit = { OR = {
+     has_completed_focus = JP1_R_commit_asian_faction
+     has_completed_focus = JP1_R_commit_british_alignment
+     has_completed_focus = JP1_R_commit_german_alignment
+     has_completed_focus = JP1_R_elder_statesmen
+     has_completed_focus = JP1_R_imperial_compromise
+     has_completed_focus = JP1_R_military_cabinet
+    } }
+    set_temp_variable = { WW1_AI_JAP_constitutional_weight = 0 }
+   }
+   set_temp_variable = { WW1_AI_JAP_military_weight = 100 }
+   if = {
+    limit = { OR = {
+     has_completed_focus = JP1_R_commit_british_alignment
+     has_completed_focus = JP1_R_commit_german_alignment
+     has_completed_focus = JP1_R_commit_neutrality
+     has_completed_focus = JP1_R_constitutional_movement
+     has_completed_focus = JP1_R_elder_statesmen
+     has_completed_focus = JP1_R_imperial_compromise
+    } }
+    set_temp_variable = { WW1_AI_JAP_military_weight = 0 }
+   }
+   set_temp_variable = { WW1_AI_JAP_compromise_weight = 100 }
+   if = {
+    limit = { OR = {
+     has_completed_focus = JP1_R_commit_asian_faction
+     has_completed_focus = JP1_R_commit_british_alignment
+     has_completed_focus = JP1_R_commit_neutrality
+     has_completed_focus = JP1_R_constitutional_movement
+     has_completed_focus = JP1_R_elder_statesmen
+     has_completed_focus = JP1_R_military_cabinet
+    } }
+    set_temp_variable = { WW1_AI_JAP_compromise_weight = 0 }
+   }
+   if = {
+    limit = { OR = {
+     check_variable = { WW1_AI_JAP_constitutional_weight > 0 }
+     check_variable = { WW1_AI_JAP_military_weight > 0 }
+     check_variable = { WW1_AI_JAP_compromise_weight > 0 }
+    } }
+    random_list = {
+     WW1_AI_JAP_constitutional_weight = { set_country_flag = WW1_AI_JAP_constitutional }
+     WW1_AI_JAP_military_weight = { set_country_flag = WW1_AI_JAP_military }
+     WW1_AI_JAP_compromise_weight = { set_country_flag = WW1_AI_JAP_compromise }
+    }
    }
   } }
   RIE = { if = { limit = { is_ai = yes has_focus_tree = russian_empire_focus NOT = { has_country_flag = WW1_AI_routes_initialized } NOT = { OR = { has_country_flag = RUS_ww1_armed_neutrality has_country_flag = RUS_ww1_german_agreement has_country_flag = RUS_ww1_alternative_programme } } }

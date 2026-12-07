@@ -1,0 +1,83 @@
+on_actions = {
+    on_daily_AUH = {
+        effect = {
+            if = {
+                limit = { WW1_AUH_sarajevo_visit_pending = yes NOT = { has_global_flag = WW1_adriatic_sarajevo_drawn } }
+                if = {
+                    limit = { is_historical_focus_on = no }
+                    set_global_flag = WW1_adriatic_sarajevo_drawn
+                    random_list = {
+                        50 = { country_event = { id = ww1_kuk.44 } }
+                        50 = { country_event = { id = ww1_kuk.441 } }
+                    }
+                }
+                else_if = {
+                    limit = { WW1_AUH_sarajevo_route_prepared = yes }
+                    country_event = { id = ww1_kuk.441 }
+                }
+                else_if = {
+                    limit = { country_exists = SER }
+                    country_event = { id = ww1_kuk.44 }
+                }
+            }
+            if = {
+                limit = { NOT = { date < 1915.5.30 } date < 1915.6.5 NOT = { has_global_flag = WW1_adriatic_ultimatum } has_global_flag = WW1_adriatic_incursion WW1_adriatic_border_open = yes }
+                set_global_flag = WW1_adriatic_ultimatum
+                add_named_threat = { threat = 5 name = WW1_adriatic_ultimatum_name }
+                news_event = { id = ww1_adriatic.12 hours = 3 }
+                country_event = { id = ww1_adriatic.4 }
+                country_event = { id = ww1_adriatic.1 hours = 72 }
+                SER = { country_event = { id = ww1_adriatic.2 } }
+            }
+        }
+    }
+    on_daily_SER = {
+        effect = {
+            if = {
+                limit = { NOT = { date < 1915.5.8 } date < 1915.5.30 NOT = { has_global_flag = WW1_adriatic_incursion } WW1_adriatic_border_open = yes }
+                set_global_flag = WW1_adriatic_incursion
+                add_named_threat = { threat = 4 name = WW1_adriatic_incursion_name }
+                news_event = { id = ww1_adriatic.11 hours = 3 }
+                ALB = { country_event = { id = ww1_adriatic.3 } }
+            }
+        }
+    }
+    on_daily_RIE = {
+        effect = {
+            if = {
+                limit = { NOT = { date < 1915.6.10 } date < 1915.6.24 NOT = { has_global_flag = WW1_adriatic_mobilized } WW1_adriatic_war_active = yes exists = yes is_subject = no NOT = { has_capitulated = yes } has_country_leader = { character = RUS_Nicholas_II ruling_only = yes } RUS_ww1_may_be_historical_war_target = yes NOT = { has_war_with = SER } NOT = { is_in_faction_with = AUH } NOT = { has_truce_with = AUH } NOT = { has_non_aggression_pact_with = AUH } NOT = { has_guaranteed = AUH } }
+                set_global_flag = WW1_adriatic_mobilized
+                set_global_flag = russian_mobilization_begins
+                if = {
+                    limit = { OR = { has_idea = limited_conscription has_idea = volunteer_only has_idea = disarmed_nation } }
+                    add_ideas = extensive_conscription
+                }
+                add_equipment_to_stockpile = { type = early_infantry_equipment_2 amount = 2000 producer = RIE }
+                add_timed_idea = { idea = WW1_adriatic_russian_reserves days = 120 }
+                add_named_threat = { threat = 12 name = WW1_adriatic_mobilization_name }
+                news_event = { id = ww1_adriatic.15 hours = 3 }
+                country_event = { id = ww1_adriatic.5 }
+            }
+        }
+    }
+    on_daily_GER = {
+        effect = {
+            if = {
+                limit = { NOT = { date < 1915.6.26 } date < 1915.7.1 NOT = { has_global_flag = WW1_adriatic_german_entry } NOT = { has_global_flag = WW1_adriatic_western_plan } WW1_adriatic_war_active = yes has_global_flag = WW1_adriatic_mobilized exists = yes is_subject = no NOT = { has_capitulated = yes } WW1_adriatic_western_targets = yes RIE = { exists = yes is_subject = no NOT = { has_capitulated = yes } RUS_ww1_may_be_historical_war_target = yes } }
+                set_global_flag = WW1_adriatic_german_entry
+                ENG = { WW1_british_prepare_war_entry = yes }
+                set_global_flag = german_mobilization_begins
+                if = { limit = { NOT = { has_war_with = RIE } } declare_war_on = { target = RIE type = ww1_great_war } }
+                if = { limit = { NOT = { has_war_with = FRA } } declare_war_on = { target = FRA type = ww1_great_war } }
+                if = {
+                    limit = { has_war_with = FRA has_war_with = RIE }
+                    add_named_threat = { threat = 18 name = WW1_adriatic_german_entry_name }
+                    RIE = { if = { limit = { NOT = { has_war_with = AUH } NOT = { has_war_with = SER } NOT = { is_in_faction_with = AUH } NOT = { has_truce_with = AUH } NOT = { has_non_aggression_pact_with = AUH } NOT = { has_guaranteed = AUH } } add_to_war = { targeted_alliance = SER enemy = AUH hostility_reason = asked_to_join } } }
+                    country_event = { id = ww1_germany.70 }
+                    country_event = { id = ww1_adriatic.6 hours = 12 }
+                    FRA = { country_event = { id = ww1_adriatic.8 } }
+                }
+            }
+        }
+    }
+}

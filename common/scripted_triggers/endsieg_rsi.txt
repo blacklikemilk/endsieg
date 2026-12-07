@@ -1,0 +1,61 @@
+# Both Italian civil-war setups use the Italian tree. Late bookmarks keep ITA.
+endsieg_is_rsi = {
+	OR = {
+		tag = RSI
+		has_country_flag = ITA_rsi_cw_flag
+		AND = { tag = ITA has_cosmetic_tag = ITA_ITR }
+	}
+}
+
+endsieg_rsi_can_request_arms = {
+	endsieg_is_rsi = yes
+	has_capitulated = no
+	has_war = yes
+	OR = { is_subject_of = GER is_in_faction_with = GER }
+	NOT = { has_war_with = GER }
+	GER = { exists = yes has_capitulated = no }
+}
+
+# State scope. Limit reports to Italian home territory; colonial and
+# irredentist cores would include unrelated fronts.
+endsieg_italian_resistance_district = {
+	OR = {
+		state = 2 state = 114 state = 115 state = 117 state = 156 state = 157
+		state = 158 state = 159 state = 160 state = 161 state = 162
+		state = 849 state = 850 state = 1001 state = 1013
+	}
+}
+
+endsieg_cassibile_eligible = {
+	tag = ITA
+	has_start_date > 1939.12.31
+	has_start_date < 1943.9.9
+	has_government = fascism
+	is_in_faction_with = GER
+	has_capitulated = no
+	has_civil_war = no
+	has_war = yes
+	any_enemy_country = { OR = { tag = ENG tag = USA tag = ANA } }
+	NOT = {
+		OR = {
+			has_global_flag = italy_surrender
+			has_global_flag = RSI_Founded
+			has_global_flag = ITA_antifascist_civil_war_triggered_flag
+			has_country_flag = endsieg_cassibile_resolved
+			has_country_flag = endsieg_italian_split_started
+			endsieg_is_rsi = yes
+		}
+	}
+	any_owned_state = { ITA_is_southern_state_for_cw = yes }
+	any_owned_state = { OR = { state = 158 state = 159 state = 160 } is_controlled_by = ITA }
+}
+
+# State scope. The July scenario assigns Sicily to ANA and gives Italy a bridgehead.
+endsieg_allied_hold_in_italy = {
+	endsieg_italian_resistance_district = yes
+	NOT = { state = 114 }
+	controller = {
+		OR = { tag = ANA tag = USA tag = ENG is_in_faction_with = ENG is_in_faction_with = USA }
+		NOT = { is_in_faction_with = GER }
+	}
+}

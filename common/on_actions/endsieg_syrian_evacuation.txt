@@ -1,0 +1,95 @@
+on_actions = {
+	on_daily_LEB = {
+		effect = {
+			if = {
+				limit = {
+					NOT = { date < 1943.11.22 }
+					date < 1947.1.1
+					is_subject = no
+					has_government = democratic
+					553 = { is_owned_and_controlled_by = ROOT }
+					has_character = LEB_bechara_el_khoury
+					NOT = { has_country_leader = { character = LEB_bechara_el_khoury ruling_only = yes } }
+					OR = {
+						NOT = {
+							any_character = {
+								LEB = { has_country_leader = { character = PREV ruling_only = yes } }
+							}
+						}
+						AND = {
+							NOT = { has_country_flag = endsieg_levant_president_installed }
+							OR = {
+								has_country_leader = { name = "Hashim al-Atassi" ruling_only = yes }
+								has_country_leader = { character = LEB_abdallah_beyhum ruling_only = yes }
+							}
+						}
+					}
+				}
+				endsieg_lebanon_appoint_khoury = yes
+			}
+		}
+	}
+	on_daily_SYR = {
+		effect = {
+			if = {
+				limit = {
+					NOT = { date < 1944.1.1 }
+					date < 1947.1.1
+					is_subject = no
+					has_government = democratic
+					554 = { is_owned_and_controlled_by = ROOT }
+					has_character = SYR_shukri_al_quwatli
+					NOT = { has_country_leader = { character = SYR_shukri_al_quwatli ruling_only = yes } }
+					OR = {
+						NOT = {
+							any_character = {
+								SYR = { has_country_leader = { character = PREV ruling_only = yes } }
+							}
+						}
+						AND = {
+							NOT = { has_country_flag = endsieg_levant_president_installed }
+							OR = {
+								has_country_leader = { name = "Hashim al-Atassi" ruling_only = yes }
+							}
+						}
+					}
+				}
+				endsieg_syria_appoint_quwatli = yes
+			}
+			if = {
+				limit = { has_country_flag = endsieg_syria_wartime_french_access }
+				if = {
+					# If the original access ends early, leave future agreements alone.
+					limit = {
+						OR = {
+							NOT = { country_exists = FRA }
+							NOT = { FRA = { has_military_access_to = SYR } }
+							has_war_with = FRA
+							is_subject = yes
+						}
+					}
+					clr_country_flag = endsieg_syria_wartime_french_access
+				}
+				else_if = {
+					limit = {
+						NOT = { date < 1946.4.17 }
+						date < 1946.4.18
+						has_capitulated = no
+						554 = { is_owned_and_controlled_by = SYR }
+					}
+					diplomatic_relation = {
+						country = FRA
+						relation = military_access
+						active = no
+					}
+					clr_country_flag = endsieg_syria_wartime_french_access
+					news_event = { id = endsieg_syrian_evacuation.1 }
+				}
+				else_if = {
+					limit = { NOT = { date < 1946.4.18 } }
+					clr_country_flag = endsieg_syria_wartime_french_access
+				}
+			}
+		}
+	}
+}

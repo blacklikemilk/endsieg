@@ -1,7 +1,31 @@
 on_actions = {
  on_declare_war = {
   effect = {
-   if = { limit = { tag = GER FROM = { tag = BEL } has_start_date < 1936.1.1 date < 1936.1.1 } set_global_flag = WW1_belgian_neutrality_violated  ENG = { WW1_british_queue_war_entry = yes } }
+   if = {
+    limit = {
+     tag = GER
+     FROM = { tag = SWI }
+     has_global_flag = WW1_adriatic_german_entry
+     has_global_flag = rupprecht_plan
+     has_war_with = FRA
+     has_war_with = RIE
+     NOT = { has_global_flag = WW1_adriatic_swiss_frontier }
+    }
+    set_global_flag = WW1_adriatic_swiss_frontier
+    add_named_threat = { threat = 6 name = WW1_adriatic_swiss_frontier_name }
+   }
+   if = {
+    limit = { tag = GER FROM = { tag = BEL } has_start_date < 1936.1.1 date < 1936.1.1 }
+    set_global_flag = WW1_belgian_neutrality_violated
+    if = {
+     limit = { has_global_flag = WW1_adriatic_german_entry NOT = { has_global_flag = WW1_adriatic_western_plan } has_war_with = FRA has_war_with = RIE }
+     set_global_flag = WW1_adriatic_western_plan
+     add_named_threat = { threat = 6 name = WW1_adriatic_belgian_frontier_name }
+     news_event = { id = ww1_adriatic.16 hours = 3 }
+     BEL = { country_event = { id = ww1_adriatic.7 hours = 1 } }
+    }
+    ENG = { WW1_british_queue_war_entry = yes }
+   }
   }
  }
  on_daily = {
@@ -124,6 +148,44 @@ on_actions = {
 			if = {
 				limit = { WW1_MEX_maderista_identity_repair_due = yes }
 				country_event = { id = endsieg_maderista_identity.1 }
+			}
+		}
+	}
+	# Repair the two generated early AI cabinets in existing campaigns only.
+	on_daily_GRE = {
+		effect = {
+			if = {
+				limit = {
+					date < 1917.1.1
+					is_ai = yes
+					is_subject = no
+					has_civil_war = no
+					has_government = communism
+					has_completed_focus = shared_GEN_political_correctness
+					has_country_leader = { name = "Themistoklis Mavrocordatos" ruling_only = yes }
+					endsieg_character_active_gre_constantine_i_f0fdec4f = yes
+				}
+				set_politics = { ruling_party = neutrality elections_allowed = no }
+				promote_character = GRE_constantine_i
+				WW1_consolidate_chosen_government = yes
+			}
+		}
+	}
+	on_daily_SES = {
+		effect = {
+			if = {
+				limit = {
+					date < 1917.1.1
+					is_ai = yes
+					is_subject = no
+					has_civil_war = no
+					has_government = communism
+					has_completed_focus = shared_GEN_political_correctness
+					has_country_leader = { name = "Ibrahim ibn Salim" ruling_only = yes }
+					has_country_leader = { name = "Ahmed Sharif as-Senussi" ruling_only = no }
+				}
+				set_politics = { ruling_party = neutrality elections_allowed = no }
+				WW1_consolidate_chosen_government = yes
 			}
 		}
 	}

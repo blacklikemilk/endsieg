@@ -1,0 +1,113 @@
+on_actions = {
+	on_daily_ITA = {
+		effect = {
+			if = {
+				limit = {
+					tag = ITA
+					date > 1943.7.9 date < 1943.12.1
+					endsieg_cassibile_eligible = yes
+				}
+				if = {
+					limit = { 115 = { endsieg_allied_hold_in_italy = yes } }
+					if = {
+						limit = { NOT = { has_country_flag = endsieg_sicily_held } }
+						set_country_flag = { flag = endsieg_sicily_held value = 1 }
+					}
+				}
+				else = { clr_country_flag = endsieg_sicily_held }
+
+				if = {
+					limit = {
+						date > 1943.9.7
+						OR = {
+							has_country_flag = { flag = endsieg_sicily_held days > 13 }
+							any_state = { NOT = { state = 115 } endsieg_allied_hold_in_italy = yes }
+						}
+					}
+					set_country_flag = endsieg_cassibile_resolved
+					country_event = { id = endsieg_rsi.3 }
+				}
+			}
+		}
+	}
+
+	on_monthly = {
+		effect = {
+			if = {
+				limit = {
+					OR = {
+						tag = GER
+						endsieg_is_rsi = yes
+						AND = { tag = ITA has_government = fascism is_in_faction_with = GER }
+					}
+					has_war = yes
+					has_capitulated = no
+					OR = {
+						endsieg_is_rsi = yes
+						has_global_flag = italy_surrender
+						has_global_flag = RSI_Founded
+						has_global_flag = ITA_antifascist_civil_war_triggered_flag
+						AND = {
+							date > 1939.12.31
+							ITA = { has_government = fascism is_in_faction_with = GER }
+							any_state = { endsieg_allied_hold_in_italy = yes }
+						}
+					}
+					any_enemy_country = {
+						OR = { tag = KIT tag = RDS tag = ANA tag = ENG tag = USA is_in_faction_with = ENG is_in_faction_with = USA }
+					}
+					NOT = { has_country_flag = endsieg_italian_resistance_cooldown }
+					any_controlled_state = { endsieg_italian_resistance_district = yes }
+				}
+				random_list = {
+					75 = { }
+					25 = {
+						modifier = {
+							factor = 0.5
+							OR = {
+								has_idea = ITA_anti_partisan_measures_ns
+								ITA = { endsieg_is_rsi = yes has_idea = ITA_anti_partisan_measures_ns }
+								RSI = { has_idea = ITA_anti_partisan_measures_ns }
+							}
+						}
+						modifier = {
+							factor = 1.5
+							OR = {
+								KIT = { has_completed_focus = ITA_gappisti }
+								RDS = { has_completed_focus = ITA_gappisti }
+							}
+						}
+						random_controlled_state = {
+							limit = {
+								endsieg_italian_resistance_district = yes
+								OR = {
+									infrastructure > 0
+									controller = { has_equipment = { infantry_equipment > 49 } }
+								}
+							}
+							save_event_target_as = endsieg_partisan_district
+							random_list = {
+								1 = {
+									modifier = { factor = 0 infrastructure < 1 }
+									damage_building = { type = infrastructure damage = 0.5 }
+									controller = {
+										set_country_flag = { flag = endsieg_italian_resistance_cooldown value = 1 days = 60 }
+										country_event = { id = endsieg_rsi.1 }
+									}
+								}
+								1 = {
+									modifier = { factor = 0 NOT = { controller = { has_equipment = { infantry_equipment > 49 } } } }
+									controller = {
+										add_equipment_to_stockpile = { type = infantry_equipment amount = -50 }
+										set_country_flag = { flag = endsieg_italian_resistance_cooldown value = 1 days = 60 }
+										country_event = { id = endsieg_rsi.2 }
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

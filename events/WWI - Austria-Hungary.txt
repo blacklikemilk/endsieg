@@ -873,6 +873,7 @@ country_event = {
 		has_start_date < 1916.12.31
 		date > 1916.12.29
 		date < 1917.1.15
+		has_country_leader = { character = AUH_karl_i ruling_only = yes }
 		NOT = { has_country_flag = AUH_ww1_karl_coronated }
 	}
 	mean_time_to_happen = { days = 1 }
@@ -1050,7 +1051,9 @@ country_event = {
 country_event = {
 	id = ww1_kuk.43
 	title = ww1_kuk.43.t
-	desc = ww1_kuk.43.d
+	desc = { trigger = { has_government = neutrality WW1_AUH_ferdinand_is_heir = yes NOT = { has_country_flag = AUH_ww1_danubian_republic } } text = ww1_kuk.43.ferdinand }
+	desc = { trigger = { has_government = neutrality WW1_AUH_ferdinand_is_heir = no NOT = { has_country_flag = AUH_ww1_danubian_republic } } text = ww1_kuk.43.d }
+	desc = { trigger = { OR = { NOT = { has_government = neutrality } has_country_flag = AUH_ww1_danubian_republic } } text = ww1_kuk.43.obituary }
 	picture = GFX_report_event_franz_dead
 
 	fire_only_once = yes
@@ -1067,9 +1070,13 @@ country_event = {
 		custom_effect_tooltip = WW1_historical_option_tt
 		name = ww1_kuk.43.a
 		set_global_flag = franz_josef_dead
-		news_event = { hours = 6 id = endsieg_news.161 }
 		if = { limit = { has_character = AUH_franz_joseph } retire_character = AUH_franz_joseph }
-		promote_character = AUH_karl_i
+		if = {
+			limit = { has_government = neutrality NOT = { has_country_flag = AUH_ww1_danubian_republic } }
+			if = { limit = { WW1_AUH_ferdinand_is_heir = yes } WW1_HAB_appoint_franz_ferdinand = yes }
+			else = { promote_character = AUH_karl_i }
+		}
+		news_event = { hours = 6 id = endsieg_news.161 }
 	}
 }
 
@@ -1083,11 +1090,10 @@ country_event = {
 	fire_only_once = yes
 	trigger = {
 		WW1_AUH_sarajevo_visit_pending = yes
-		country_exists = SER
-		WW1_AUH_sarajevo_route_prepared = no
+		OR = { is_historical_focus_on = no country_exists = SER }
 	}
-	mean_time_to_happen = { days = 1 }
-	immediate = { set_global_flag = franz_dead add_named_threat = { threat = 5 name = WW1_tension_sarajevo } }
+	is_triggered_only = yes
+	immediate = { set_global_flag = franz_dead news_event = { id = endsieg_news.162 hours = 6 } add_named_threat = { threat = 5 name = WW1_tension_sarajevo } }
 
 	option = {
 		custom_effect_tooltip = WW1_historical_option_tt
@@ -1095,7 +1101,6 @@ country_event = {
 		if = {
 			limit = { NOT = { has_global_flag = WW1_sarajevo_visit_safe } }
 			set_global_flag = franz_dead
-			news_event = { hours = 6 id = endsieg_news.162 }
 			add_stability = -0.02
 		}
 	}
@@ -1111,10 +1116,9 @@ country_event = {
 	fire_only_once = yes
 	trigger = {
 		WW1_AUH_sarajevo_visit_pending = yes
-		WW1_AUH_sarajevo_route_prepared = yes
 	}
-	mean_time_to_happen = { days = 1 }
-	immediate = { set_global_flag = WW1_sarajevo_visit_safe }
+	is_triggered_only = yes
+	immediate = { set_global_flag = WW1_sarajevo_visit_safe news_event = { id = ww1_adriatic.10 hours = 6 } }
 
 	option = { name = ww1_kuk.441.a }
 }
