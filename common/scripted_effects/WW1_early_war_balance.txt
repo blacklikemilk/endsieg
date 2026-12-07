@@ -144,6 +144,53 @@ WW1_TUR_raise_libyan_levies = {
 	}
 }
 
+# A released administration can inherit Germany's ruling party.
+WW1_RKA_restore_mittelafrika_leadership = {
+	if = {
+		limit = {
+			tag = RKA
+			is_subject_of = GER
+			has_cosmetic_tag = RKA_WWI_MITTELAFRIKA
+			date < 1936.1.1
+			NOT = { has_country_leader = { name = "Wilhelm Solf" ruling_only = yes } }
+		}
+		if = {
+			limit = { has_government = democratic }
+			WW1_RKA_appoint_solf = { IDEOLOGY = liberalism }
+		}
+		else_if = {
+			limit = { has_government = neutrality }
+			WW1_RKA_appoint_solf = { IDEOLOGY = despotism }
+		}
+	}
+}
+
+WW1_RKA_appoint_solf = {
+	if = {
+		limit = { has_character = RKA_wilhelm_solf }
+		if = {
+			limit = { RKA_wilhelm_solf = { has_ideology = $IDEOLOGY$ } }
+			promote_character = { character = RKA_wilhelm_solf ideology = $IDEOLOGY$ }
+		}
+		else = {
+			add_country_leader_role = {
+				character = RKA_wilhelm_solf
+				country_leader = { ideology = $IDEOLOGY$ expire = "1965.1.1" }
+				promote_leader = yes
+			}
+		}
+	}
+	else = {
+		create_country_leader = {
+			name = "Wilhelm Solf"
+			picture = "gfx/leaders/RKA/Portrait_RKA_Wilhelm_Solf.dds"
+			ideology = $IDEOLOGY$
+			expire = "1965.1.1"
+			traits = { }
+		}
+	}
+}
+
 # The provisional Republic moves to the Nanjing rail/port cluster when it can
 # actually administer it. It must never move a capital into enemy-held territory.
 # The later Beijing move follows the existing Yuan-presidency event, not a timer

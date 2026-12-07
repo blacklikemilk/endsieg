@@ -36,6 +36,39 @@ WW1_settle_german_african_possessions = {
 }
 
 WW1_TRC_finish_caucasus_breakup = {
+    # Kars has no Armenian core in the 1918 start, so releasing the
+    # successor republics can leave the dissolved Seim governing this state.
+    if = {
+        limit = {
+            has_global_flag = welcome_event_WW1_active
+            NOT = { has_global_flag = player_wants_custom_peacedeals }
+            date > 1918.5.27
+            date < 1936.1.1
+            is_ai = yes
+            is_subject = no
+            has_war = no
+            1033 = { is_owned_by = TRC is_fully_controlled_by = TRC }
+            NOT = { any_owned_state = { NOT = { OR = { state = 1033 state = 999 } } } }
+            country_exists = GEO
+            country_exists = AZR
+            ARM = { exists = yes has_capitulated = no }
+            OR = {
+                ARM = { has_country_flag = WW1_Caucasus_republic_from_transcaucasia }
+                AZR = { has_country_flag = WW1_Caucasus_republic_from_transcaucasia }
+            }
+        }
+        1033 = {
+            remove_core_of = TRC
+            if = {
+                limit = {
+                    OR = { has_global_flag = treaty_of_brest_litovsk has_global_flag = central_powers_victory }
+                    WW1_CP_TUR_can_receive_terms = yes
+                }
+                transfer_state_to = TUR
+            }
+            else = { transfer_state_to = ARM }
+        }
+    }
     if = {
         limit = {
             has_start_date < 1920.1.1

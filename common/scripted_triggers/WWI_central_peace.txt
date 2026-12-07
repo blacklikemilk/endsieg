@@ -101,13 +101,67 @@ WW1_CP_british_terms_available = {
   }
  }
 }
-WW1_CP_colonial_cession_owner = {
- OR = { is_fully_controlled_by = OWNER is_fully_controlled_by = GER }
+# Check the surviving Habsburg ally when a treaty actually distributes its awards.
+WW1_CP_AUH_can_receive_terms = {
+ WW1_HAB_settlement_open = yes
+ AUH = {
+  exists = yes
+  has_capitulated = no
+  is_in_faction_with = GER
+  NOT = { has_country_flag = AUH_ww1_orderly_partition }
+ }
+}
+
+WW1_CP_TUR_can_receive_terms = {
+ NOT = { has_global_flag = armistice_of_mudros }
+ TUR = {
+  exists = yes
+  has_capitulated = no
+  is_in_faction_with = GER
+  NOT = { has_country_flag = OT1_R_mudros_resolved }
+ }
+}
+
+# State scope. EN3 administers the British expeditionary territories in 1918.
+WW1_CP_british_holding = {
+	owner = {
+		OR = {
+			tag = ENG
+			is_subject_of = ENG
+			AND = {
+				tag = EN3
+				NOT = { is_in_faction_with = GER }
+				OR = { has_country_flag = WW1_CP_fought_germany has_country_flag = WW1_CP_was_entente_member has_country_flag = WW1_CP_separate_armistice_signed }
+			}
+		}
+	}
+}
+
+WW1_CP_kuwait_available = {
+	WW1_CP_british_terms_available = yes
+	WW1_CP_TUR_can_receive_terms = yes
+	NOT = { ENG = { is_in_faction_with = GER } }
+	OR = {
+		656 = { WW1_CP_british_holding = yes }
+		1097 = { WW1_CP_british_holding = yes }
+	}
+}
+
+# German possessions in Africa at the outbreak of war in this campaign.
+WW1_CP_german_african_colony = {
  OR = {
-  is_owned_by = FRA
+  state = 777 state = 974 # Togoland
+  state = 773 state = 1035 # Kamerun
+  state = 541 state = 893 state = 894 state = 895 # South West Africa
+  state = 546 state = 768 state = 769 # East Africa, including Ruanda-Urundi
   AND = {
-   GER = { WW1_CP_british_terms_available = yes }
-   owner = { OR = { tag = ENG is_subject_of = ENG } }
+   OR = { state = 1082 state = 1084 }
+   OR = { has_start_date > 1913.12.31 has_global_flag = WW1_agadir_morocco_congo_agreement_signed }
+  }
+  AND = {
+   state = 1083
+   NOT = { has_start_date > 1913.12.31 }
+   NOT = { has_global_flag = WW1_agadir_morocco_congo_agreement_signed }
   }
  }
 }

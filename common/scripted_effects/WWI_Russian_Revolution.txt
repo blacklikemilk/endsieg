@@ -122,6 +122,17 @@ RUS_ww1_initialize_october_government = {
             set_country_flag = RUS_ww1_finland_queued
             country_event = { id = ww1_russia.45 days = 25 }
         }
+        else_if = {
+            # An earlier treaty with imperial Russia may already have established Finland.
+            limit = {
+                RUS_ww1_uses_historical_finnish_timeline = no
+                FNN = { exists = yes has_country_flag = RUS_ww1_finland_created_by_revolution }
+                NOT = { country_exists = FNR }
+                NOT = { has_global_flag = whiteswinfinland }
+                NOT = { has_global_flag = RUS_ww1_finnish_civil_war_started }
+            }
+            country_event = { id = ww1_russia.46 days = 26 }
+        }
     }
 }
 
@@ -246,7 +257,10 @@ RUS_ww1_queue_brest_offer = {
             RUS_ww1_brest_ready = yes
             OR = {
                 NOT = { has_country_flag = RUS_ww1_brest_queued }
-                has_country_flag = { flag = RUS_ww1_brest_queued days > 30 }
+                AND = {
+                    NOT = { has_country_flag = RUS_ww1_brest_advance_authorized }
+                    has_country_flag = { flag = RUS_ww1_brest_queued days > 30 }
+                }
             }
         }
         clr_country_flag = RUS_ww1_brest_queued
@@ -271,22 +285,23 @@ RUS_ww1_queue_brest_offer = {
 # ratification event retain their normal scope.
 WW1_GER_authorize_brest_from_advance = {
     if = {
-        limit = {
-            WW1_eastern_settlement_open = yes
-            WW1_eastern_can_send_terms = yes
-            WW1_eastern_full_advance = yes
-        }
-        if = {
-            limit = { SOV = { WW1_eastern_russian_belligerent = yes } }
-            SOV = { RUS_ww1_receive_advance_brest_offer = yes }
-        }
-        else = { RIE = { RUS_ww1_receive_advance_brest_offer = yes } }
+        limit = { SOV = { WW1_eastern_russian_belligerent = yes } }
+        SOV = { RUS_ww1_receive_advance_brest_offer = yes }
+    }
+    else_if = {
+        limit = { RIE = { WW1_eastern_russian_belligerent = yes } }
+        RIE = { RUS_ww1_receive_advance_brest_offer = yes }
     }
 }
 
 RUS_ww1_receive_advance_brest_offer = {
-    set_country_flag = { flag = RUS_ww1_brest_advance_authorized days = 30 }
-    RUS_ww1_queue_brest_offer = yes
+    set_country_flag = RUS_ww1_brest_advance_authorized
+    clr_country_flag = RUS_ww1_brest_queued
+    set_country_flag = RUS_ww1_brest_queued
+    clr_country_flag = RUS_ww1_brest_offer_received
+    clr_country_flag = RUS_ww1_brest_limited_offer
+    save_event_target_as = RUS_ww1_brest_signatory
+    GER = { country_event = { id = ww1_brest.5 } }
 }
 
 RUS_ww1_establish_transcaucasian_protectorate = {
@@ -381,12 +396,59 @@ RUS_ww1_seed_white_government = {
     }
 }
 
+# Report the political aftermath once Russia has spent 30 days off the eastern front.
+RUS_ww1_report_soviets_sidelined = {
+    if = {
+        limit = {
+            has_start_date < 1918.1.1
+            date < 1936.1.1
+            has_global_flag = welcome_event_WW1_active
+            NOT = { has_global_flag = RUS_ww1_soviets_sidelined_reported }
+            NOT = { has_global_flag = october_revolution }
+            NOT = { country_exists = SOV }
+            NOT = { has_government = communism }
+            is_subject = no
+            has_capitulated = no
+        }
+        if = {
+            limit = { any_enemy_country = { RUS_ww1_brest_coalition_member = yes } }
+            if = {
+                limit = { NOT = { has_country_flag = RUS_ww1_fought_eastern_war } }
+                set_country_flag = RUS_ww1_fought_eastern_war
+            }
+            clr_country_flag = RUS_ww1_eastern_peace_observed
+        }
+        else_if = {
+            limit = {
+                OR = {
+                    has_country_flag = RUS_ww1_fought_eastern_war
+                    has_country_flag = RUS_ww1_eastern_peace_observed
+                    has_global_flag = { flag = WW1_eastern_separate_peace_signed days < 7 }
+                    has_global_flag = { flag = treaty_of_brest_litovsk days < 7 }
+                }
+            }
+            if = {
+                limit = { NOT = { has_country_flag = RUS_ww1_eastern_peace_observed } }
+                set_country_flag = RUS_ww1_eastern_peace_observed
+            }
+            else_if = {
+                limit = { has_country_flag = { flag = RUS_ww1_eastern_peace_observed days > 29 } }
+                set_global_flag = RUS_ww1_soviets_sidelined_reported
+                clr_country_flag = RUS_ww1_eastern_peace_observed
+                clr_country_flag = RUS_ww1_fought_eastern_war
+                news_event = { id = ww1_russia.261 }
+            }
+        }
+    }
+}
+
 # Called after history initialization and daily for RIE/SOV. No date-only coup.
 # Queued flags suppress duplicate notifications; the stage flags suppress replays.
 RUS_ww1_repair_revolution_chain = {
     RUS_ww1_repair_finnish_borders = yes
     if = {
         limit = { tag = RIE exists = yes }
+        RUS_ww1_report_soviets_sidelined = yes
         if = {
             limit = {
                 is_historical_focus_on = yes

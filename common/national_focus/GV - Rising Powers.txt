@@ -1,0 +1,828 @@
+focus_tree = {
+	id = GV_focus_rising_major
+	default = no
+	country = { factor = 0 }
+	initial_show_position = { focus = GV_POW_seat }
+	continuous_focus_position = { x = 1500 y = 1900 }
+	shortcut = { name = GV_POW_seat target = GV_POW_seat scroll_wheel_factor = 0.48 }
+	shortcut = { name = GV_rising_major_mandate_after_the_old_concert target = GV_rising_major_mandate_after_the_old_concert scroll_wheel_factor = 0.48 }
+	shortcut = { name = GV_rising_major_crisis_the_vacant_stations target = GV_rising_major_crisis_the_vacant_stations scroll_wheel_factor = 0.48 }
+	shortcut = { name = GV_common_credit_the_currency_commission target = GV_common_credit_the_currency_commission scroll_wheel_factor = 0.48 }
+	shared_focus = GV_common_credit_the_currency_commission
+	shortcut = { name = GV_common_works_the_conversion_board target = GV_common_works_the_conversion_board scroll_wheel_factor = 0.48 }
+	shared_focus = GV_common_works_the_conversion_board
+	shortcut = { name = GV_common_service_a_peacetime_establishment target = GV_common_service_a_peacetime_establishment scroll_wheel_factor = 0.48 }
+	shared_focus = GV_common_service_a_peacetime_establishment
+	shortcut = { name = GV_common_academy_reopen_the_faculties target = GV_common_academy_reopen_the_faculties scroll_wheel_factor = 0.48 }
+	shared_focus = GV_common_academy_reopen_the_faculties
+
+	focus = {
+		id = GV_POW_seat
+		icon = GFX_goal_generic_forceful_treaty
+		x = 19 y = 0
+		cost = 10
+		ai_will_do = { factor = 30 }
+		completion_reward = {
+			add_political_power = 45
+			if = {
+				limit = {
+					stability < 0.55
+				}
+				add_stability = 0.025
+			}
+			else = {
+				add_political_power = 10
+			}
+		}
+	}
+
+	focus = {
+		id = GV_POW_foreign_service
+		icon = GFX_goal_generic_intelligence_exchange
+		relative_position_id = GV_POW_seat x = -5 y = 1
+		cost = 10
+		prerequisite = { focus = GV_POW_seat }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_political_power = 40
+			if = {
+				limit = {
+					stability < 0.55
+				}
+				add_stability = 0.025
+			}
+			else = {
+				add_political_power = 10
+			}
+		}
+	}
+
+	focus = {
+		id = GV_POW_mediation
+		icon = GFX_goal_generic_positive_trade_relations
+		relative_position_id = GV_POW_foreign_service x = -1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_POW_foreign_service }
+		mutually_exclusive = { focus = GV_POW_staff }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_timed_idea = { idea = GV_programme_arbitration days = 1095 }
+		}
+	}
+
+	focus = {
+		id = GV_POW_staff
+		icon = GFX_goal_generic_army_doctrines
+		relative_position_id = GV_POW_foreign_service x = 1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_POW_foreign_service }
+		mutually_exclusive = { focus = GV_POW_mediation }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_timed_idea = { idea = GV_programme_reserve days = 1095 }
+			army_experience = 12
+			add_tech_bonus = { name = GV_POW_staff bonus = 0.35 uses = 1 category = support_tech }
+		}
+	}
+
+	focus = {
+		id = GV_POW_attaches
+		icon = GFX_goal_generic_scientific_exchange
+		relative_position_id = GV_POW_mediation x = 1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_POW_mediation focus = GV_POW_staff }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_tech_bonus = { name = GV_POW_missions bonus = 0.5 uses = 1 category = industry }
+			army_experience = 10
+			add_tech_bonus = { name = GV_POW_attaches bonus = 0.35 uses = 1 category = support_tech }
+		}
+	}
+
+	focus = {
+		id = GV_POW_market
+		icon = GFX_goal_generic_consumer_goods
+		relative_position_id = GV_POW_seat x = 0 y = 1
+		cost = 10
+		prerequisite = { focus = GV_POW_seat }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_stability = 0.025
+			add_political_power = 20
+			if = {
+				limit = {
+					has_idea = GV_interbellum_credit
+				}
+				add_political_power = 15
+				add_stability = 0.01
+			}
+			else = {
+				add_timed_idea = { idea = GV_interbellum_credit days = 180 }
+			}
+		}
+	}
+
+	focus = {
+		id = GV_POW_standards
+		icon = GFX_goal_generic_production
+		relative_position_id = GV_POW_market x = 0 y = 1
+		cost = 10
+		prerequisite = { focus = GV_POW_market }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_timed_idea = { idea = GV_programme_standards days = 1095 }
+		}
+	}
+
+	focus = {
+		id = GV_POW_works
+		icon = GFX_goal_generic_construct_civ_factory
+		relative_position_id = GV_POW_standards x = -1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_POW_standards }
+		available = {
+			any_owned_state = { is_core_of = ROOT is_fully_controlled_by = ROOT free_building_slots = { building = industrial_complex size > 0 include_locked = yes } }
+		}
+		cancel_if_invalid = yes
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT is_fully_controlled_by = ROOT free_building_slots = { building = industrial_complex size > 0 include_locked = yes } }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+		}
+	}
+
+	focus = {
+		id = GV_POW_industrial_credit
+		icon = GFX_goal_generic_trade
+		relative_position_id = GV_POW_standards x = 1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_POW_standards }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_tech_bonus = { name = GV_POW_industrial_credit bonus = 0.5 uses = 1 category = construction_tech }
+			add_political_power = 25
+		}
+	}
+
+	focus = {
+		id = GV_POW_reserve_stores
+		icon = GFX_goal_generic_small_arms
+		relative_position_id = GV_POW_seat x = 5 y = 1
+		cost = 10
+		prerequisite = { focus = GV_POW_seat }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			army_experience = 12
+			add_tech_bonus = { name = GV_POW_reserve_stores bonus = 0.35 uses = 1 category = support_tech }
+		}
+	}
+
+	focus = {
+		id = GV_POW_refit
+		icon = GFX_goal_generic_construct_mil_factory
+		relative_position_id = GV_POW_reserve_stores x = -1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_POW_reserve_stores }
+		available = {
+			any_owned_state = { is_core_of = ROOT is_fully_controlled_by = ROOT free_building_slots = { building = arms_factory size > 0 include_locked = yes } }
+		}
+		cancel_if_invalid = yes
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT is_fully_controlled_by = ROOT free_building_slots = { building = arms_factory size > 0 include_locked = yes } }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+			}
+		}
+	}
+
+	focus = {
+		id = GV_POW_signals
+		icon = GFX_goal_generic_intelligence_exchange
+		relative_position_id = GV_POW_reserve_stores x = 1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_POW_reserve_stores }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			army_experience = 12
+			air_experience = 10
+			add_tech_bonus = { name = GV_POW_signals bonus = 0.35 uses = 1 category = support_tech }
+		}
+	}
+
+	focus = {
+		id = GV_POW_mobilisation
+		icon = GFX_goal_generic_army_doctrines
+		relative_position_id = GV_POW_refit x = 1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_POW_refit focus = GV_POW_signals }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			army_experience = 15
+			add_war_support = 0.025
+			add_tech_bonus = { name = GV_POW_mobilisation bonus = 0.35 uses = 1 category = support_tech }
+		}
+	}
+
+	focus = {
+		id = GV_POW_conference
+		icon = GFX_goal_generic_major_alliance
+		relative_position_id = GV_POW_attaches x = 5 y = 1
+		cost = 10
+		prerequisite = { focus = GV_POW_attaches }
+		prerequisite = { focus = GV_POW_industrial_credit }
+		prerequisite = { focus = GV_POW_mobilisation }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_political_power = 75
+			add_stability = 0.04
+			if = {
+				limit = {
+					stability < 0.55
+				}
+				add_stability = 0.025
+			}
+			else = {
+				add_political_power = 10
+			}
+		}
+	}
+
+	focus = {
+		id = GV_rising_major_mandate_after_the_old_concert
+		icon = GFX_focus_generic_conference
+		relative_position_id = GV_POW_seat
+		x = -13 y = 0
+		cost = 13
+		available = { has_completed_focus = GV_POW_seat }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		ai_will_do = { factor = 14 }
+		completion_reward = { add_political_power = 25
+			if = {
+				limit = {
+					stability < 0.55
+				}
+				add_stability = 0.025
+			}
+			else = {
+				add_political_power = 10
+			}
+			custom_effect_tooltip = gv_investment_scope_tt
+			GV_rising_major_investment_advance = yes
+		}
+	}
+
+	focus = {
+		id = GV_rising_major_mandate_a_league_of_middle_powers
+		icon = GFX_goal_generic_major_alliance
+		relative_position_id = GV_rising_major_mandate_after_the_old_concert
+		x = -2 y = 1
+		cost = 10
+		prerequisite = { focus = GV_rising_major_mandate_after_the_old_concert }
+		mutually_exclusive = { focus = GV_rising_major_mandate_a_regional_directorate }
+		search_filters = { FOCUS_FILTER_POLITICAL FOCUS_FILTER_POLITICAL }
+		ai_will_do = { factor = 9 }
+		completion_reward = { add_popularity = { ideology = democratic popularity = 0.04 } add_political_power = 20 }
+	}
+
+	focus = {
+		id = GV_rising_major_mandate_a_regional_directorate
+		icon = GFX_focus_generic_monarchy_1
+		relative_position_id = GV_rising_major_mandate_after_the_old_concert
+		x = 2 y = 1
+		cost = 10
+		prerequisite = { focus = GV_rising_major_mandate_after_the_old_concert }
+		mutually_exclusive = { focus = GV_rising_major_mandate_a_league_of_middle_powers }
+		search_filters = { FOCUS_FILTER_POLITICAL FOCUS_FILTER_POLITICAL }
+		ai_will_do = { factor = 9 }
+		completion_reward = { add_popularity = { ideology = neutrality popularity = 0.04 } add_political_power = 20 }
+	}
+
+	focus = {
+		id = GV_rising_major_mandate_a_bench_of_neutral_judges
+		icon = GFX_focus_generic_court
+		relative_position_id = GV_rising_major_mandate_a_league_of_middle_powers
+		x = -1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_rising_major_mandate_a_league_of_middle_powers }
+		search_filters = { FOCUS_FILTER_POLITICAL FOCUS_FILTER_STABILITY }
+		ai_will_do = { factor = 10 }
+		completion_reward = { add_political_power = 15 add_stability = 0.01
+			if = {
+				limit = {
+					stability < 0.55
+				}
+				add_stability = 0.025
+			}
+			else = {
+				add_political_power = 10
+			}
+		}
+	}
+
+	focus = {
+		id = GV_rising_major_mandate_reciprocal_legations
+		icon = GFX_goal_generic_improve_relations
+		relative_position_id = GV_rising_major_mandate_a_league_of_middle_powers
+		x = 1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_rising_major_mandate_a_league_of_middle_powers }
+		search_filters = { FOCUS_FILTER_POLITICAL FOCUS_FILTER_STABILITY FOCUS_FILTER_WAR_SUPPORT }
+		ai_will_do = { factor = 10 }
+		completion_reward = { add_war_support = -0.01 add_stability = 0.02 add_political_power = 20 }
+	}
+
+	focus = {
+		id = GV_rising_major_mandate_the_development_subscription
+		icon = GFX_focus_generic_currency_reforms
+		relative_position_id = GV_rising_major_mandate_a_regional_directorate
+		x = -1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_rising_major_mandate_a_regional_directorate }
+		search_filters = { FOCUS_FILTER_INTERNAL_AFFAIRS }
+		ai_will_do = { factor = 10 }
+		completion_reward = { if = {
+				limit = {
+					has_idea = GV_interbellum_save
+				}
+				modify_timed_idea = { idea = GV_interbellum_save days = 270 }
+				add_tech_bonus = { name = GV_rising_major_mandate_the_development_subscription bonus = 0.35 uses = 1 category = industry }
+			}
+			else = {
+				add_timed_idea = { idea = GV_interbellum_save days = 540 }
+			} }
+	}
+
+	focus = {
+		id = GV_rising_major_mandate_a_regional_staff_college
+		icon = GFX_focus_generic_military_mission
+		relative_position_id = GV_rising_major_mandate_a_regional_directorate
+		x = 1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_rising_major_mandate_a_regional_directorate }
+		search_filters = { FOCUS_FILTER_POLITICAL FOCUS_FILTER_ARMY_XP }
+		ai_will_do = { factor = 10 }
+		completion_reward = { army_experience = 10 add_political_power = 15
+			add_tech_bonus = { name = GV_rising_major_mandate_a_regional_staff_college bonus = 0.35 uses = 1 category = support_tech }
+		}
+	}
+
+	focus = {
+		id = GV_rising_major_mandate_the_equal_vote_clause
+		icon = GFX_focus_generic_treaty
+		relative_position_id = GV_rising_major_mandate_a_bench_of_neutral_judges
+		x = 1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_rising_major_mandate_a_bench_of_neutral_judges }
+		prerequisite = { focus = GV_rising_major_mandate_reciprocal_legations }
+		search_filters = { FOCUS_FILTER_INTERNAL_AFFAIRS }
+		ai_will_do = { factor = 10 }
+		completion_reward = { if = {
+				limit = {
+					has_idea = GV_interbellum_chamber
+				}
+				modify_timed_idea = { idea = GV_interbellum_chamber days = 547 }
+				add_political_power = 20
+			}
+			else = {
+				add_timed_idea = { idea = GV_interbellum_chamber days = 1095 }
+			} }
+	}
+
+	focus = {
+		id = GV_rising_major_mandate_the_permanent_presidency
+		icon = GFX_focus_generic_treaty
+		relative_position_id = GV_rising_major_mandate_the_development_subscription
+		x = 1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_rising_major_mandate_the_development_subscription }
+		prerequisite = { focus = GV_rising_major_mandate_a_regional_staff_college }
+		search_filters = { FOCUS_FILTER_INTERNAL_AFFAIRS }
+		ai_will_do = { factor = 10 }
+		completion_reward = { if = {
+				limit = {
+					has_idea = GV_interbellum_courtsp
+				}
+				modify_timed_idea = { idea = GV_interbellum_courtsp days = 547 }
+				add_political_power = 20
+			}
+			else = {
+				add_timed_idea = { idea = GV_interbellum_courtsp days = 1095 }
+			} }
+	}
+
+	focus = {
+		id = GV_rising_major_mandate_the_recognition_round
+		icon = GFX_goal_generic_positive_trade_relations
+		relative_position_id = GV_rising_major_mandate_the_equal_vote_clause
+		x = 2 y = 1
+		cost = 13
+		prerequisite = { focus = GV_rising_major_mandate_the_equal_vote_clause focus = GV_rising_major_mandate_the_permanent_presidency }
+		search_filters = { FOCUS_FILTER_STABILITY }
+		ai_will_do = { factor = 10 }
+		completion_reward = { add_stability = 0.015
+			if = {
+				limit = {
+					has_idea = GV_interbellum_credit
+				}
+				add_political_power = 15
+				add_stability = 0.01
+			}
+			else = {
+				add_timed_idea = { idea = GV_interbellum_credit days = 180 }
+			}
+			set_country_flag = GV_rising_major_investment_due
+			GV_rising_major_investment_advance = yes
+		}
+	}
+
+	focus = {
+		id = GV_rising_major_mandate_a_survey_of_concessions
+		icon = GFX_focus_generic_coal_mining
+		relative_position_id = GV_rising_major_mandate_the_recognition_round
+		x = -3 y = 1
+		cost = 10
+		prerequisite = { focus = GV_rising_major_mandate_the_recognition_round }
+		search_filters = { FOCUS_FILTER_RESEARCH }
+		ai_will_do = { factor = 10 }
+		completion_reward = { add_tech_bonus = { name = GV_rising_major_mandate_a_survey_of_concessions bonus = 0.45 uses = 1 category = industry } }
+	}
+
+	focus = {
+		id = GV_rising_major_mandate_a_diplomatic_examination
+		icon = GFX_focus_generic_education
+		relative_position_id = GV_rising_major_mandate_the_recognition_round
+		x = 0 y = 1
+		cost = 10
+		prerequisite = { focus = GV_rising_major_mandate_the_recognition_round }
+		search_filters = { FOCUS_FILTER_RESEARCH }
+		ai_will_do = { factor = 10 }
+		completion_reward = { add_tech_bonus = { name = GV_rising_major_mandate_a_diplomatic_examination bonus = 0.45 uses = 1 category = support_tech } }
+	}
+
+	focus = {
+		id = GV_rising_major_mandate_the_continental_carriers
+		icon = GFX_focus_generic_merchant_fleet
+		relative_position_id = GV_rising_major_mandate_the_recognition_round
+		x = 3 y = 1
+		cost = 10
+		prerequisite = { focus = GV_rising_major_mandate_the_recognition_round }
+		search_filters = { FOCUS_FILTER_INTERNAL_AFFAIRS }
+		ai_will_do = { factor = 10 }
+		completion_reward = { if = {
+				limit = {
+					has_idea = GV_interbellum_shipping
+				}
+				modify_timed_idea = { idea = GV_interbellum_shipping days = 270 }
+				add_tech_bonus = { name = GV_rising_major_mandate_the_continental_carriers bonus = 0.35 uses = 1 category = industry }
+			}
+			else = {
+				add_timed_idea = { idea = GV_interbellum_shipping days = 540 }
+			} }
+	}
+
+	focus = {
+		id = GV_rising_major_mandate_local_processing_clauses
+		icon = GFX_focus_generic_steel_mill
+		relative_position_id = GV_rising_major_mandate_a_survey_of_concessions
+		x = 0 y = 1
+		cost = 10
+		prerequisite = { focus = GV_rising_major_mandate_a_survey_of_concessions }
+		search_filters = { FOCUS_FILTER_INTERNAL_AFFAIRS }
+		ai_will_do = { factor = 10 }
+		completion_reward = { if = {
+				limit = {
+					has_idea = GV_interbellum_prod
+				}
+				modify_timed_idea = { idea = GV_interbellum_prod days = 270 }
+				add_tech_bonus = { name = GV_rising_major_mandate_local_processing_clauses bonus = 0.35 uses = 1 category = industry }
+			}
+			else = {
+				add_timed_idea = { idea = GV_interbellum_prod days = 540 }
+			} }
+	}
+
+	focus = {
+		id = GV_rising_major_mandate_the_overseas_news_service
+		icon = GFX_focus_generic_printing_press
+		relative_position_id = GV_rising_major_mandate_a_diplomatic_examination
+		x = 0 y = 1
+		cost = 10
+		prerequisite = { focus = GV_rising_major_mandate_a_diplomatic_examination }
+		search_filters = { FOCUS_FILTER_RESEARCH }
+		ai_will_do = { factor = 10 }
+		completion_reward = { add_tech_bonus = { name = GV_rising_major_mandate_the_overseas_news_service bonus = 0.45 uses = 1 category = electronics } }
+	}
+
+	focus = {
+		id = GV_rising_major_mandate_a_commercial_intelligence_office
+		icon = GFX_goal_generic_trade
+		relative_position_id = GV_rising_major_mandate_the_continental_carriers
+		x = 0 y = 1
+		cost = 10
+		prerequisite = { focus = GV_rising_major_mandate_the_continental_carriers }
+		search_filters = { FOCUS_FILTER_INTERNAL_AFFAIRS }
+		ai_will_do = { factor = 10 }
+		completion_reward = { if = {
+				limit = {
+					has_idea = GV_interbellum_credit
+				}
+				modify_timed_idea = { idea = GV_interbellum_credit days = 270 }
+				add_tech_bonus = { name = GV_rising_major_mandate_a_commercial_intelligence_office bonus = 0.35 uses = 1 category = industry }
+			}
+			else = {
+				add_timed_idea = { idea = GV_interbellum_credit days = 540 }
+			} }
+	}
+
+	focus = {
+		id = GV_rising_major_mandate_the_national_foundry
+		icon = GFX_goal_generic_construct_civ_factory
+		relative_position_id = GV_rising_major_mandate_local_processing_clauses
+		x = 1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_rising_major_mandate_local_processing_clauses }
+		search_filters = { FOCUS_FILTER_RESEARCH FOCUS_FILTER_INDUSTRY }
+		ai_will_do = { factor = 10 }
+		completion_reward = { if = { limit = { any_owned_state = { is_core_of = ROOT is_fully_controlled_by = ROOT free_building_slots = { building = industrial_complex size > 0 include_locked = yes } } } random_owned_controlled_state = { limit = { is_core_of = ROOT is_fully_controlled_by = ROOT free_building_slots = { building = industrial_complex size > 0 include_locked = yes } } add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } } else = { add_tech_bonus = { name = GV_rising_major_mandate_the_national_foundry bonus = 0.45 uses = 1 category = construction_tech } } }
+	}
+
+	focus = {
+		id = GV_rising_major_mandate_the_patents_exchange
+		icon = GFX_focus_generic_university_2
+		relative_position_id = GV_rising_major_mandate_a_commercial_intelligence_office
+		x = -1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_rising_major_mandate_a_commercial_intelligence_office }
+		search_filters = { FOCUS_FILTER_RESEARCH }
+		ai_will_do = { factor = 10 }
+		completion_reward = { add_tech_bonus = { name = GV_rising_major_mandate_the_patents_exchange bonus = 0.5 uses = 1 category = industry } }
+	}
+
+	focus = {
+		id = GV_rising_major_mandate_the_berlin_invitation
+		icon = GFX_focus_generic_conference
+		relative_position_id = GV_rising_major_mandate_the_national_foundry
+		x = 2 y = 1
+		cost = 10
+		prerequisite = { focus = GV_rising_major_mandate_the_national_foundry }
+		prerequisite = { focus = GV_rising_major_mandate_the_overseas_news_service }
+		prerequisite = { focus = GV_rising_major_mandate_the_patents_exchange }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		ai_will_do = { factor = 10 }
+		completion_reward = { add_political_power = 25
+			if = {
+				limit = {
+					stability < 0.55
+				}
+				add_stability = 0.025
+			}
+			else = {
+				add_political_power = 10
+			}
+		}
+	}
+
+	focus = {
+		id = GV_rising_major_mandate_a_link_to_mitteleuropa
+		icon = GFX_focus_GER_customs_union
+		relative_position_id = GV_rising_major_mandate_the_berlin_invitation
+		x = -1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_rising_major_mandate_the_berlin_invitation }
+		mutually_exclusive = { focus = GV_rising_major_mandate_an_independent_reserve }
+		search_filters = { FOCUS_FILTER_INTERNAL_AFFAIRS }
+		ai_will_do = { factor = 9 }
+		completion_reward = { if = {
+				limit = {
+					has_idea = GV_interbellum_market
+				}
+				modify_timed_idea = { idea = GV_interbellum_market days = 270 }
+				add_tech_bonus = { name = GV_rising_major_mandate_a_link_to_mitteleuropa bonus = 0.35 uses = 1 category = industry }
+			}
+			else = {
+				add_timed_idea = { idea = GV_interbellum_market days = 540 }
+			} }
+	}
+
+	focus = {
+		id = GV_rising_major_mandate_an_independent_reserve
+		icon = GFX_focus_generic_stockpile_currency
+		relative_position_id = GV_rising_major_mandate_the_berlin_invitation
+		x = 1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_rising_major_mandate_the_berlin_invitation }
+		mutually_exclusive = { focus = GV_rising_major_mandate_a_link_to_mitteleuropa }
+		search_filters = { FOCUS_FILTER_INTERNAL_AFFAIRS }
+		ai_will_do = { factor = 9 }
+		completion_reward = { if = {
+				limit = {
+					has_idea = GV_interbellum_capital
+				}
+				modify_timed_idea = { idea = GV_interbellum_capital days = 270 }
+				add_tech_bonus = { name = GV_rising_major_mandate_an_independent_reserve bonus = 0.35 uses = 1 category = industry }
+			}
+			else = {
+				add_timed_idea = { idea = GV_interbellum_capital days = 540 }
+			} }
+	}
+
+	focus = {
+		id = GV_rising_major_mandate_continental_freight_guarantees
+		icon = GFX_focus_generic_railroad
+		relative_position_id = GV_rising_major_mandate_a_link_to_mitteleuropa
+		x = 0 y = 1
+		cost = 10
+		prerequisite = { focus = GV_rising_major_mandate_a_link_to_mitteleuropa }
+		search_filters = { FOCUS_FILTER_RESEARCH FOCUS_FILTER_INDUSTRY }
+		ai_will_do = { factor = 10 }
+		completion_reward = { if = { limit = { any_owned_state = { is_core_of = ROOT is_fully_controlled_by = ROOT infrastructure < 5 } } random_owned_controlled_state = { limit = { is_core_of = ROOT is_fully_controlled_by = ROOT infrastructure < 5 } add_building_construction = { type = infrastructure level = 1 instant_build = yes } } } else = { add_tech_bonus = { name = GV_rising_major_mandate_continental_freight_guarantees bonus = 0.45 uses = 1 category = construction_tech } } }
+	}
+
+	focus = {
+		id = GV_rising_major_mandate_a_domestic_machine_industry
+		icon = GFX_focus_generic_industrialists
+		relative_position_id = GV_rising_major_mandate_an_independent_reserve
+		x = 0 y = 1
+		cost = 10
+		prerequisite = { focus = GV_rising_major_mandate_an_independent_reserve }
+		search_filters = { FOCUS_FILTER_RESEARCH }
+		ai_will_do = { factor = 10 }
+		completion_reward = { add_tech_bonus = { name = GV_rising_major_mandate_a_domestic_machine_industry bonus = 0.45 uses = 1 category = industry } }
+	}
+
+	focus = {
+		id = GV_rising_major_mandate_a_power_in_our_own_right
+		icon = GFX_goal_generic_national_unity
+		relative_position_id = GV_rising_major_mandate_continental_freight_guarantees
+		x = 1 y = 1
+		cost = 13
+		prerequisite = { focus = GV_rising_major_mandate_continental_freight_guarantees focus = GV_rising_major_mandate_a_domestic_machine_industry }
+		search_filters = { FOCUS_FILTER_INTERNAL_AFFAIRS }
+		ai_will_do = { factor = 10 }
+		completion_reward = { if = {
+				limit = {
+					has_idea = GV_interbellum_charter
+				}
+				modify_timed_idea = { idea = GV_interbellum_charter days = 547 }
+				add_political_power = 20
+			}
+			else = {
+				add_timed_idea = { idea = GV_interbellum_charter days = 1095 }
+			}
+			set_country_flag = GV_rising_major_investment_due
+			set_country_flag = GV_rising_major_investment_ready
+			GV_rising_major_investment_advance = yes
+		}
+	}
+
+	focus = {
+		id = GV_rising_major_crisis_the_vacant_stations
+		icon = GFX_focus_generic_conference
+		relative_position_id = GV_POW_seat
+		x = 13 y = 0
+		cost = 10
+		available = { has_completed_focus = GV_POW_seat }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		ai_will_do = { factor = 14 }
+		completion_reward = { add_political_power = 25
+			if = {
+				limit = {
+					stability < 0.55
+				}
+				add_stability = 0.025
+			}
+			else = {
+				add_political_power = 10
+			}
+		}
+	}
+
+	focus = {
+		id = GV_rising_major_crisis_purchase_the_mail_franchises
+		icon = GFX_focus_generic_merchant_fleet
+		relative_position_id = GV_rising_major_crisis_the_vacant_stations
+		x = -2 y = 1
+		cost = 10
+		prerequisite = { focus = GV_rising_major_crisis_the_vacant_stations }
+		mutually_exclusive = { focus = GV_rising_major_crisis_a_regional_trusteeship }
+		search_filters = { FOCUS_FILTER_INTERNAL_AFFAIRS }
+		ai_will_do = { factor = 9 }
+		completion_reward = { if = {
+				limit = {
+					has_idea = GV_interbellum_shipping
+				}
+				modify_timed_idea = { idea = GV_interbellum_shipping days = 270 }
+				add_tech_bonus = { name = GV_rising_major_crisis_purchase_the_mail_franchises bonus = 0.35 uses = 1 category = industry }
+			}
+			else = {
+				add_timed_idea = { idea = GV_interbellum_shipping days = 540 }
+			} }
+	}
+
+	focus = {
+		id = GV_rising_major_crisis_a_regional_trusteeship
+		icon = GFX_focus_generic_conference
+		relative_position_id = GV_rising_major_crisis_the_vacant_stations
+		x = 2 y = 1
+		cost = 10
+		prerequisite = { focus = GV_rising_major_crisis_the_vacant_stations }
+		mutually_exclusive = { focus = GV_rising_major_crisis_purchase_the_mail_franchises }
+		search_filters = { FOCUS_FILTER_POLITICAL FOCUS_FILTER_STABILITY FOCUS_FILTER_WAR_SUPPORT }
+		ai_will_do = { factor = 9 }
+		completion_reward = { add_war_support = -0.01 add_stability = 0.02 add_political_power = 20 }
+	}
+
+	focus = {
+		id = GV_rising_major_crisis_freight_agencies_abroad
+		icon = GFX_goal_generic_positive_trade_relations
+		relative_position_id = GV_rising_major_crisis_purchase_the_mail_franchises
+		x = -1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_rising_major_crisis_purchase_the_mail_franchises }
+		search_filters = { FOCUS_FILTER_INTERNAL_AFFAIRS }
+		ai_will_do = { factor = 10 }
+		completion_reward = { if = {
+				limit = {
+					has_idea = GV_interbellum_trade
+				}
+				modify_timed_idea = { idea = GV_interbellum_trade days = 270 }
+				add_tech_bonus = { name = GV_rising_major_crisis_freight_agencies_abroad bonus = 0.35 uses = 1 category = industry }
+			}
+			else = {
+				add_timed_idea = { idea = GV_interbellum_trade days = 540 }
+			} }
+	}
+
+	focus = {
+		id = GV_rising_major_crisis_the_overseas_cable_books
+		icon = GFX_focus_generic_radio_communication
+		relative_position_id = GV_rising_major_crisis_purchase_the_mail_franchises
+		x = 1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_rising_major_crisis_purchase_the_mail_franchises }
+		search_filters = { FOCUS_FILTER_RESEARCH }
+		ai_will_do = { factor = 10 }
+		completion_reward = { add_tech_bonus = { name = GV_rising_major_crisis_the_overseas_cable_books bonus = 0.45 uses = 1 category = electronics } }
+	}
+
+	focus = {
+		id = GV_rising_major_crisis_administrative_fellowships
+		icon = GFX_focus_generic_education
+		relative_position_id = GV_rising_major_crisis_a_regional_trusteeship
+		x = -1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_rising_major_crisis_a_regional_trusteeship }
+		search_filters = { FOCUS_FILTER_RESEARCH }
+		ai_will_do = { factor = 10 }
+		completion_reward = { add_tech_bonus = { name = GV_rising_major_crisis_administrative_fellowships bonus = 0.45 uses = 1 category = support_tech } }
+	}
+
+	focus = {
+		id = GV_rising_major_crisis_a_review_of_concessions
+		icon = GFX_focus_generic_court
+		relative_position_id = GV_rising_major_crisis_a_regional_trusteeship
+		x = 1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_rising_major_crisis_a_regional_trusteeship }
+		search_filters = { FOCUS_FILTER_POLITICAL FOCUS_FILTER_STABILITY }
+		ai_will_do = { factor = 10 }
+		completion_reward = { add_political_power = 15 add_stability = 0.01
+			if = {
+				limit = {
+					stability < 0.55
+				}
+				add_stability = 0.025
+			}
+			else = {
+				add_political_power = 10
+			}
+		}
+	}
+
+	focus = {
+		id = GV_rising_major_crisis_the_successor_conference
+		icon = GFX_goal_generic_positive_trade_relations
+		relative_position_id = GV_rising_major_crisis_freight_agencies_abroad
+		x = 3 y = 1
+		cost = 13
+		prerequisite = { focus = GV_rising_major_crisis_freight_agencies_abroad focus = GV_rising_major_crisis_administrative_fellowships }
+		prerequisite = { focus = GV_rising_major_crisis_the_overseas_cable_books focus = GV_rising_major_crisis_a_review_of_concessions }
+		search_filters = { FOCUS_FILTER_INTERNAL_AFFAIRS }
+		ai_will_do = { factor = 10 }
+		completion_reward = { if = {
+				limit = {
+					has_idea = GV_interbellum_charter
+				}
+				modify_timed_idea = { idea = GV_interbellum_charter days = 547 }
+				add_political_power = 20
+			}
+			else = {
+				add_timed_idea = { idea = GV_interbellum_charter days = 1095 }
+			} country_event = { id = gv_interbellum.15 } }
+	}
+}

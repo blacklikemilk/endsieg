@@ -1,0 +1,784 @@
+# Turkey after the German victory settlement. The tree supports either an
+# Ottoman survival or a state emerging from the Armistice of Mudros.
+focus_tree = {
+	id = GV_focus_TUR
+	default = no
+	country = { factor = 0 }
+	initial_show_position = { focus = GV_TUR_read_the_settlement }
+	continuous_focus_position = { x = 1500 y = 1900 }
+	shortcut = { name = GV_TUR_read_the_settlement target = GV_TUR_read_the_settlement scroll_wheel_factor = 0.48 }
+	shortcut = { name = GV_TUR_mandate_the_postwar_meclis target = GV_TUR_mandate_the_postwar_meclis scroll_wheel_factor = 0.48 }
+	shortcut = { name = GV_TUR_crisis_the_baghdad_railway_balance target = GV_TUR_crisis_the_baghdad_railway_balance scroll_wheel_factor = 0.48 }
+	shortcut = { name = GV_common_harvest_the_food_supply_survey target = GV_common_harvest_the_food_supply_survey scroll_wheel_factor = 0.48 }
+	shared_focus = GV_common_harvest_the_food_supply_survey
+	shortcut = { name = GV_common_works_the_conversion_board target = GV_common_works_the_conversion_board scroll_wheel_factor = 0.48 }
+	shared_focus = GV_common_works_the_conversion_board
+	shortcut = { name = GV_common_service_a_peacetime_establishment target = GV_common_service_a_peacetime_establishment scroll_wheel_factor = 0.48 }
+	shared_focus = GV_common_service_a_peacetime_establishment
+	shortcut = { name = GV_common_academy_reopen_the_faculties target = GV_common_academy_reopen_the_faculties scroll_wheel_factor = 0.48 }
+	shared_focus = GV_common_academy_reopen_the_faculties
+	focus = {
+		id = GV_TUR_read_the_settlement
+		icon = GFX_goal_generic_forceful_treaty
+		x = 19 y = 0 cost = 10
+		completion_reward = { add_political_power = 35 add_stability = 0.03
+			if = {
+				limit = {
+					stability < 0.55
+				}
+				add_stability = 0.025
+			}
+			else = {
+				add_political_power = 10
+			}
+		}
+		ai_will_do = { factor = 20 }
+	}
+	focus = {
+		id = GV_TUR_the_ankara_mandate
+		icon = GFX_goal_generic_political_pressure
+		relative_position_id = GV_TUR_read_the_settlement x = -4 y = 1 cost = 10
+		prerequisite = { focus = GV_TUR_read_the_settlement }
+		available = { has_global_flag = armistice_of_mudros }
+		completion_reward = { add_war_support = 0.04 add_political_power = 30
+			if = {
+				limit = {
+					stability < 0.55
+				}
+				add_stability = 0.025
+			}
+			else = {
+				add_political_power = 10
+			}
+		}
+		ai_will_do = { factor = 20 }
+	}
+	focus = {
+		id = GV_TUR_the_imperial_council
+		icon = GFX_focus_generic_monarchy_1
+		relative_position_id = GV_TUR_read_the_settlement x = 4 y = 1 cost = 10
+		prerequisite = { focus = GV_TUR_read_the_settlement }
+		available = { NOT = { has_global_flag = armistice_of_mudros } }
+		completion_reward = { add_stability = 0.05 add_political_power = 25
+			if = {
+				limit = {
+					stability < 0.55
+				}
+				add_stability = 0.025
+			}
+			else = {
+				add_political_power = 10
+			}
+		}
+		ai_will_do = { factor = 20 }
+	}
+	focus = {
+		id = GV_TUR_the_national_pact
+		icon = GFX_goal_generic_national_unity
+		relative_position_id = GV_TUR_the_ankara_mandate x = 0 y = 1 cost = 10
+		prerequisite = { focus = GV_TUR_the_ankara_mandate }
+		completion_reward = { add_political_power = 30 add_war_support = 0.03
+			if = {
+				limit = {
+					stability < 0.55
+				}
+				add_stability = 0.025
+			}
+			else = {
+				add_political_power = 10
+			}
+		}
+		ai_will_do = { factor = 20 }
+	}
+	focus = {
+		id = GV_TUR_reform_the_provinces
+		icon = GFX_goal_generic_construct_infrastructure
+		relative_position_id = GV_TUR_the_imperial_council x = 0 y = 1 cost = 10
+		prerequisite = { focus = GV_TUR_the_imperial_council }
+		completion_reward = { add_tech_bonus = { name = GV_TUR_administration_bonus bonus = 0.5 uses = 1 category = construction_tech } add_stability = 0.03 }
+		ai_will_do = { factor = 18 }
+	}
+	focus = {
+		id = GV_TUR_secure_the_straits
+		icon = GFX_goal_generic_defence
+		relative_position_id = GV_TUR_read_the_settlement x = 0 y = 2 cost = 10
+		prerequisite = { focus = GV_TUR_read_the_settlement }
+		completion_reward = { add_war_support = 0.04 navy_experience = 10
+			add_tech_bonus = { name = GV_TUR_secure_the_straits bonus = 0.35 uses = 1 category = naval_equipment }
+		}
+		ai_will_do = { factor = 15 }
+	}
+	focus = {
+		id = GV_TUR_rebuild_anatolia
+		icon = GFX_goal_generic_construct_civ_factory
+		relative_position_id = GV_TUR_the_national_pact x = 0 y = 1 cost = 10
+		prerequisite = { focus = GV_TUR_the_national_pact }
+		completion_reward = { random_owned_controlled_state = { limit = { is_core_of = ROOT is_fully_controlled_by = ROOT } add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } add_stability = 0.02 }
+		ai_will_do = { factor = 18 }
+	}
+	focus = {
+		id = GV_TUR_the_eastern_army
+		icon = GFX_goal_generic_army_doctrines
+		relative_position_id = GV_TUR_secure_the_straits x = 0 y = 1 cost = 10
+		prerequisite = { focus = GV_TUR_secure_the_straits }
+		completion_reward = { army_experience = 20 add_tech_bonus = { name = GV_TUR_army_bonus bonus = 0.5 uses = 1 category = land_doctrine }
+			add_tech_bonus = { name = GV_TUR_the_eastern_army bonus = 0.35 uses = 1 category = support_tech }
+		}
+		ai_will_do = { factor = 18 }
+	}
+	focus = {
+		id = GV_TUR_the_arab_question
+		icon = GFX_goal_generic_improve_relations
+		relative_position_id = GV_TUR_reform_the_provinces x = 0 y = 1 cost = 10
+		prerequisite = { focus = GV_TUR_reform_the_provinces }
+		completion_reward = { add_political_power = 30 add_stability = 0.02
+			if = {
+				limit = {
+					stability < 0.55
+				}
+				add_stability = 0.025
+			}
+			else = {
+				add_political_power = 10
+			}
+		}
+		ai_will_do = { factor = 14 }
+	}
+	focus = {
+		id = GV_TUR_the_new_capital
+		icon = GFX_goal_generic_construct_infrastructure
+		relative_position_id = GV_TUR_rebuild_anatolia x = 0 y = 2 cost = 10
+		prerequisite = { focus = GV_TUR_rebuild_anatolia }
+		completion_reward = { random_owned_controlled_state = { limit = { is_core_of = ROOT is_fully_controlled_by = ROOT } add_building_construction = { type = infrastructure level = 1 instant_build = yes } } add_political_power = 25 }
+		ai_will_do = { factor = 16 }
+	}
+	focus = {
+		id = GV_TUR_a_modern_general_staff
+		icon = GFX_goal_generic_army_artillery
+		relative_position_id = GV_TUR_the_eastern_army x = 0 y = 1 cost = 10
+		prerequisite = { focus = GV_TUR_the_eastern_army }
+		completion_reward = { army_experience = 20 add_war_support = 0.03
+			add_tech_bonus = { name = GV_TUR_a_modern_general_staff bonus = 0.35 uses = 1 category = support_tech }
+		}
+		ai_will_do = { factor = 18 }
+	}
+	focus = {
+		id = GV_TUR_the_anatolian_compromise
+		icon = GFX_goal_generic_political_pressure
+		relative_position_id = GV_TUR_the_arab_question x = 0 y = 2 cost = 10
+		prerequisite = { focus = GV_TUR_the_arab_question }
+		completion_reward = { add_stability = 0.05 add_political_power = 35
+			if = {
+				limit = {
+					stability < 0.55
+				}
+				add_stability = 0.025
+			}
+			else = {
+				add_political_power = 10
+			}
+		}
+		ai_will_do = { factor = 16 }
+	}
+	focus = {
+		id = GV_TUR_guardians_of_the_republic
+		icon = GFX_goal_generic_national_unity
+		relative_position_id = GV_TUR_a_modern_general_staff x = 0 y = 1 cost = 10
+		prerequisite = { focus = GV_TUR_a_modern_general_staff }
+		completion_reward = { add_stability = 0.05 add_war_support = 0.03
+			if = {
+				limit = {
+					stability < 0.55
+				}
+				add_stability = 0.025
+			}
+			else = {
+				add_political_power = 10
+			}
+		}
+		ai_will_do = { factor = 15 }
+	}
+	focus = {
+		id = GV_TUR_the_settlement_army
+		icon = GFX_goal_generic_army_doctrines
+		relative_position_id = GV_TUR_the_new_capital x = 4 y = 2 cost = 10
+		prerequisite = { focus = GV_TUR_the_new_capital focus = GV_TUR_the_anatolian_compromise focus = GV_TUR_guardians_of_the_republic }
+		completion_reward = { army_experience = 15 add_war_support = 0.03
+			add_tech_bonus = { name = GV_TUR_the_settlement_army bonus = 0.35 uses = 1 category = support_tech }
+		}
+		ai_will_do = { factor = 16 }
+	}
+	focus = {
+		id = GV_TUR_a_state_reborn
+		icon = GFX_goal_generic_national_unity
+		relative_position_id = GV_TUR_the_settlement_army x = 0 y = 1 cost = 10
+		prerequisite = { focus = GV_TUR_the_settlement_army }
+		completion_reward = { add_stability = 0.05 add_political_power = 40 add_research_slot = 1 }
+		ai_will_do = { factor = 12 }
+	}
+
+	focus = {
+		id = GV_TUR_mandate_the_postwar_meclis
+		icon = GFX_focus_generic_conference
+		relative_position_id = GV_TUR_read_the_settlement
+		x = -13 y = 0
+		cost = 13
+		available = { has_completed_focus = GV_TUR_read_the_settlement }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		ai_will_do = { factor = 14 }
+		completion_reward = { add_political_power = 25
+			if = {
+				limit = {
+					stability < 0.55
+				}
+				add_stability = 0.025
+			}
+			else = {
+				add_political_power = 10
+			}
+			custom_effect_tooltip = gv_investment_scope_tt
+			GV_TUR_investment_advance = yes
+		}
+	}
+
+	focus = {
+		id = GV_TUR_mandate_the_ottoman_people_s_party
+		icon = GFX_focus_generic_improve_the_administration
+		relative_position_id = GV_TUR_mandate_the_postwar_meclis
+		x = -2 y = 1
+		cost = 10
+		prerequisite = { focus = GV_TUR_mandate_the_postwar_meclis }
+		mutually_exclusive = { focus = GV_TUR_mandate_the_freedom_and_accord_bloc }
+		search_filters = { FOCUS_FILTER_POLITICAL FOCUS_FILTER_POLITICAL }
+		ai_will_do = { factor = 9 }
+		completion_reward = { add_popularity = { ideology = neutrality popularity = 0.04 } add_political_power = 20 }
+	}
+
+	focus = {
+		id = GV_TUR_mandate_the_freedom_and_accord_bloc
+		icon = GFX_focus_generic_self_management
+		relative_position_id = GV_TUR_mandate_the_postwar_meclis
+		x = 2 y = 1
+		cost = 10
+		prerequisite = { focus = GV_TUR_mandate_the_postwar_meclis }
+		mutually_exclusive = { focus = GV_TUR_mandate_the_ottoman_people_s_party }
+		search_filters = { FOCUS_FILTER_POLITICAL FOCUS_FILTER_POLITICAL }
+		ai_will_do = { factor = 9 }
+		completion_reward = { add_popularity = { ideology = democratic popularity = 0.04 } add_political_power = 20 }
+	}
+
+	focus = {
+		id = GV_TUR_mandate_the_ankara_law_course
+		icon = GFX_focus_generic_education
+		relative_position_id = GV_TUR_mandate_the_ottoman_people_s_party
+		x = -1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_TUR_mandate_the_ottoman_people_s_party }
+		search_filters = { FOCUS_FILTER_RESEARCH }
+		ai_will_do = { factor = 10 }
+		completion_reward = { add_tech_bonus = { name = GV_TUR_mandate_the_ankara_law_course bonus = 0.45 uses = 1 category = support_tech } }
+	}
+
+	focus = {
+		id = GV_TUR_mandate_orders_from_the_porte
+		icon = GFX_focus_generic_radio_communication
+		relative_position_id = GV_TUR_mandate_the_ottoman_people_s_party
+		x = 1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_TUR_mandate_the_ottoman_people_s_party }
+		search_filters = { FOCUS_FILTER_RESEARCH }
+		ai_will_do = { factor = 10 }
+		completion_reward = { add_tech_bonus = { name = GV_TUR_mandate_orders_from_the_porte bonus = 0.45 uses = 1 category = electronics } }
+	}
+
+	focus = {
+		id = GV_TUR_mandate_elected_vilayet_councils
+		icon = GFX_focus_generic_vote
+		relative_position_id = GV_TUR_mandate_the_freedom_and_accord_bloc
+		x = -1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_TUR_mandate_the_freedom_and_accord_bloc }
+		search_filters = { FOCUS_FILTER_INTERNAL_AFFAIRS }
+		ai_will_do = { factor = 10 }
+		completion_reward = { if = {
+				limit = {
+					has_idea = GV_interbellum_councilsp
+				}
+				modify_timed_idea = { idea = GV_interbellum_councilsp days = 270 }
+				add_political_power = 20
+			}
+			else = {
+				add_timed_idea = { idea = GV_interbellum_councilsp days = 540 }
+			} }
+	}
+
+	focus = {
+		id = GV_TUR_mandate_recognise_local_courts
+		icon = GFX_focus_generic_sympathetic_judges
+		relative_position_id = GV_TUR_mandate_the_freedom_and_accord_bloc
+		x = 1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_TUR_mandate_the_freedom_and_accord_bloc }
+		search_filters = { FOCUS_FILTER_POLITICAL FOCUS_FILTER_STABILITY }
+		ai_will_do = { factor = 10 }
+		completion_reward = { add_political_power = 15 add_stability = 0.01
+			if = {
+				limit = {
+					stability < 0.55
+				}
+				add_stability = 0.025
+			}
+			else = {
+				add_political_power = 10
+			}
+		}
+	}
+
+	focus = {
+		id = GV_TUR_mandate_a_unitary_ottoman_state
+		icon = GFX_focus_generic_treaty
+		relative_position_id = GV_TUR_mandate_the_ankara_law_course
+		x = 1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_TUR_mandate_the_ankara_law_course }
+		prerequisite = { focus = GV_TUR_mandate_orders_from_the_porte }
+		search_filters = { FOCUS_FILTER_INTERNAL_AFFAIRS }
+		ai_will_do = { factor = 10 }
+		completion_reward = { if = {
+				limit = {
+					has_idea = GV_interbellum_central
+				}
+				modify_timed_idea = { idea = GV_interbellum_central days = 270 }
+				add_political_power = 20
+			}
+			else = {
+				add_timed_idea = { idea = GV_interbellum_central days = 540 }
+			} }
+	}
+
+	focus = {
+		id = GV_TUR_mandate_a_federation_of_vilayets
+		icon = GFX_focus_generic_treaty
+		relative_position_id = GV_TUR_mandate_elected_vilayet_councils
+		x = 1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_TUR_mandate_elected_vilayet_councils }
+		prerequisite = { focus = GV_TUR_mandate_recognise_local_courts }
+		search_filters = { FOCUS_FILTER_INTERNAL_AFFAIRS }
+		ai_will_do = { factor = 10 }
+		completion_reward = { if = {
+				limit = {
+					has_idea = GV_interbellum_chamber
+				}
+				modify_timed_idea = { idea = GV_interbellum_chamber days = 547 }
+				add_political_power = 20
+			}
+			else = {
+				add_timed_idea = { idea = GV_interbellum_chamber days = 1095 }
+			} }
+	}
+
+	focus = {
+		id = GV_TUR_mandate_the_sultan_s_address
+		icon = GFX_goal_generic_national_unity
+		relative_position_id = GV_TUR_mandate_a_unitary_ottoman_state
+		x = 2 y = 1
+		cost = 13
+		prerequisite = { focus = GV_TUR_mandate_a_unitary_ottoman_state focus = GV_TUR_mandate_a_federation_of_vilayets }
+		search_filters = { FOCUS_FILTER_STABILITY }
+		ai_will_do = { factor = 10 }
+		completion_reward = { add_stability = 0.015
+			if = {
+				limit = {
+					stability < 0.55
+				}
+				add_stability = 0.025
+			}
+			else = {
+				add_political_power = 10
+			}
+			set_country_flag = GV_TUR_investment_due
+			GV_TUR_investment_advance = yes
+		}
+	}
+
+	focus = {
+		id = GV_TUR_mandate_the_hejaz_accounts
+		icon = GFX_focus_generic_railroad
+		relative_position_id = GV_TUR_mandate_the_sultan_s_address
+		x = -3 y = 1
+		cost = 10
+		prerequisite = { focus = GV_TUR_mandate_the_sultan_s_address }
+		search_filters = { FOCUS_FILTER_RESEARCH FOCUS_FILTER_INDUSTRY }
+		ai_will_do = { factor = 10 }
+		completion_reward = { if = { limit = { any_owned_state = { is_core_of = ROOT is_fully_controlled_by = ROOT infrastructure < 5 } } random_owned_controlled_state = { limit = { is_core_of = ROOT is_fully_controlled_by = ROOT infrastructure < 5 } add_building_construction = { type = infrastructure level = 1 instant_build = yes } } } else = { add_tech_bonus = { name = GV_TUR_mandate_the_hejaz_accounts bonus = 0.45 uses = 1 category = construction_tech } } }
+	}
+
+	focus = {
+		id = GV_TUR_mandate_the_hanover_proposals
+		icon = GFX_focus_generic_court
+		relative_position_id = GV_TUR_mandate_the_sultan_s_address
+		x = 0 y = 1
+		cost = 10
+		prerequisite = { focus = GV_TUR_mandate_the_sultan_s_address }
+		search_filters = { FOCUS_FILTER_POLITICAL FOCUS_FILTER_STABILITY }
+		ai_will_do = { factor = 10 }
+		completion_reward = { add_political_power = 15 add_stability = 0.01
+			if = {
+				limit = {
+					stability < 0.55
+				}
+				add_stability = 0.025
+			}
+			else = {
+				add_political_power = 10
+			}
+		}
+	}
+
+	focus = {
+		id = GV_TUR_mandate_the_debt_administration
+		icon = GFX_focus_generic_currency_reforms
+		relative_position_id = GV_TUR_mandate_the_sultan_s_address
+		x = 3 y = 1
+		cost = 10
+		prerequisite = { focus = GV_TUR_mandate_the_sultan_s_address }
+		search_filters = { FOCUS_FILTER_INTERNAL_AFFAIRS }
+		ai_will_do = { factor = 10 }
+		completion_reward = { if = {
+				limit = {
+					has_idea = GV_interbellum_save
+				}
+				modify_timed_idea = { idea = GV_interbellum_save days = 270 }
+				add_tech_bonus = { name = GV_TUR_mandate_the_debt_administration bonus = 0.35 uses = 1 category = industry }
+			}
+			else = {
+				add_timed_idea = { idea = GV_interbellum_save days = 540 }
+			} }
+	}
+
+	focus = {
+		id = GV_TUR_mandate_pilgrim_dispensaries
+		icon = GFX_focus_generic_field_hostpital
+		relative_position_id = GV_TUR_mandate_the_hejaz_accounts
+		x = 0 y = 1
+		cost = 10
+		prerequisite = { focus = GV_TUR_mandate_the_hejaz_accounts }
+		search_filters = { FOCUS_FILTER_STABILITY FOCUS_FILTER_MANPOWER }
+		ai_will_do = { factor = 10 }
+		completion_reward = { add_manpower = 2000 add_stability = 0.01 }
+	}
+
+	focus = {
+		id = GV_TUR_mandate_minority_school_charters
+		icon = GFX_focus_generic_education
+		relative_position_id = GV_TUR_mandate_the_hanover_proposals
+		x = 0 y = 1
+		cost = 10
+		prerequisite = { focus = GV_TUR_mandate_the_hanover_proposals }
+		search_filters = { FOCUS_FILTER_RESEARCH }
+		ai_will_do = { factor = 10 }
+		completion_reward = { add_tech_bonus = { name = GV_TUR_mandate_minority_school_charters bonus = 0.45 uses = 1 category = support_tech } }
+	}
+
+	focus = {
+		id = GV_TUR_mandate_levantine_merchant_bills
+		icon = GFX_goal_generic_trade
+		relative_position_id = GV_TUR_mandate_the_debt_administration
+		x = 0 y = 1
+		cost = 10
+		prerequisite = { focus = GV_TUR_mandate_the_debt_administration }
+		search_filters = { FOCUS_FILTER_INTERNAL_AFFAIRS }
+		ai_will_do = { factor = 10 }
+		completion_reward = { if = {
+				limit = {
+					has_idea = GV_interbellum_credit
+				}
+				modify_timed_idea = { idea = GV_interbellum_credit days = 270 }
+				add_tech_bonus = { name = GV_TUR_mandate_levantine_merchant_bills bonus = 0.35 uses = 1 category = industry }
+			}
+			else = {
+				add_timed_idea = { idea = GV_interbellum_credit days = 540 }
+			} }
+	}
+
+	focus = {
+		id = GV_TUR_mandate_anatolian_textile_orders
+		icon = GFX_focus_generic_industry_2
+		relative_position_id = GV_TUR_mandate_pilgrim_dispensaries
+		x = 1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_TUR_mandate_pilgrim_dispensaries }
+		search_filters = { FOCUS_FILTER_INTERNAL_AFFAIRS }
+		ai_will_do = { factor = 10 }
+		completion_reward = { if = {
+				limit = {
+					has_idea = GV_interbellum_prod
+				}
+				modify_timed_idea = { idea = GV_interbellum_prod days = 270 }
+				add_tech_bonus = { name = GV_TUR_mandate_anatolian_textile_orders bonus = 0.35 uses = 1 category = industry }
+			}
+			else = {
+				add_timed_idea = { idea = GV_interbellum_prod days = 540 }
+			} }
+	}
+
+	focus = {
+		id = GV_TUR_mandate_the_darulfunun_chairs
+		icon = GFX_focus_generic_university_1
+		relative_position_id = GV_TUR_mandate_levantine_merchant_bills
+		x = -1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_TUR_mandate_levantine_merchant_bills }
+		search_filters = { FOCUS_FILTER_RESEARCH }
+		ai_will_do = { factor = 10 }
+		completion_reward = { add_tech_bonus = { name = GV_TUR_mandate_the_darulfunun_chairs bonus = 0.5 uses = 1 category = industry } }
+	}
+
+	focus = {
+		id = GV_TUR_mandate_the_arab_provinces
+		icon = GFX_focus_generic_conference
+		relative_position_id = GV_TUR_mandate_anatolian_textile_orders
+		x = 2 y = 1
+		cost = 10
+		prerequisite = { focus = GV_TUR_mandate_anatolian_textile_orders }
+		prerequisite = { focus = GV_TUR_mandate_minority_school_charters }
+		prerequisite = { focus = GV_TUR_mandate_the_darulfunun_chairs }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		ai_will_do = { factor = 10 }
+		completion_reward = { add_political_power = 25
+			if = {
+				limit = {
+					stability < 0.55
+				}
+				add_stability = 0.025
+			}
+			else = {
+				add_political_power = 10
+			}
+		}
+	}
+
+	focus = {
+		id = GV_TUR_mandate_retain_the_inspectorates
+		icon = GFX_focus_generic_national_security
+		relative_position_id = GV_TUR_mandate_the_arab_provinces
+		x = -1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_TUR_mandate_the_arab_provinces }
+		mutually_exclusive = { focus = GV_TUR_mandate_a_congress_of_notables }
+		search_filters = { FOCUS_FILTER_WAR_SUPPORT FOCUS_FILTER_ARMY_XP }
+		ai_will_do = { factor = 9 }
+		completion_reward = { add_war_support = 0.015 army_experience = 8
+			add_tech_bonus = { name = GV_TUR_mandate_retain_the_inspectorates bonus = 0.35 uses = 1 category = support_tech }
+		}
+	}
+
+	focus = {
+		id = GV_TUR_mandate_a_congress_of_notables
+		icon = GFX_goal_generic_improve_relations
+		relative_position_id = GV_TUR_mandate_the_arab_provinces
+		x = 1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_TUR_mandate_the_arab_provinces }
+		mutually_exclusive = { focus = GV_TUR_mandate_retain_the_inspectorates }
+		search_filters = { FOCUS_FILTER_POLITICAL FOCUS_FILTER_STABILITY FOCUS_FILTER_WAR_SUPPORT }
+		ai_will_do = { factor = 9 }
+		completion_reward = { add_war_support = -0.01 add_stability = 0.02 add_political_power = 20 }
+	}
+
+	focus = {
+		id = GV_TUR_mandate_imperial_telegraph_districts
+		icon = GFX_focus_generic_phone
+		relative_position_id = GV_TUR_mandate_retain_the_inspectorates
+		x = 0 y = 1
+		cost = 10
+		prerequisite = { focus = GV_TUR_mandate_retain_the_inspectorates }
+		search_filters = { FOCUS_FILTER_RESEARCH }
+		ai_will_do = { factor = 10 }
+		completion_reward = { add_tech_bonus = { name = GV_TUR_mandate_imperial_telegraph_districts bonus = 0.45 uses = 1 category = electronics } }
+	}
+
+	focus = {
+		id = GV_TUR_mandate_the_caravan_roads
+		icon = GFX_focus_generic_improve_roads
+		relative_position_id = GV_TUR_mandate_a_congress_of_notables
+		x = 0 y = 1
+		cost = 10
+		prerequisite = { focus = GV_TUR_mandate_a_congress_of_notables }
+		search_filters = { FOCUS_FILTER_RESEARCH FOCUS_FILTER_INDUSTRY }
+		ai_will_do = { factor = 10 }
+		completion_reward = { if = { limit = { any_owned_state = { is_core_of = ROOT is_fully_controlled_by = ROOT infrastructure < 5 } } random_owned_controlled_state = { limit = { is_core_of = ROOT is_fully_controlled_by = ROOT infrastructure < 5 } add_building_construction = { type = infrastructure level = 1 instant_build = yes } } } else = { add_tech_bonus = { name = GV_TUR_mandate_the_caravan_roads bonus = 0.45 uses = 1 category = construction_tech } } }
+	}
+
+	focus = {
+		id = GV_TUR_mandate_a_renewed_ottoman_covenant
+		icon = GFX_focus_generic_conference
+		relative_position_id = GV_TUR_mandate_imperial_telegraph_districts
+		x = 1 y = 1
+		cost = 13
+		prerequisite = { focus = GV_TUR_mandate_imperial_telegraph_districts focus = GV_TUR_mandate_the_caravan_roads }
+		search_filters = { FOCUS_FILTER_INTERNAL_AFFAIRS }
+		ai_will_do = { factor = 10 }
+		completion_reward = { if = {
+				limit = {
+					has_idea = GV_interbellum_charter
+				}
+				modify_timed_idea = { idea = GV_interbellum_charter days = 547 }
+				add_political_power = 20
+			}
+			else = {
+				add_timed_idea = { idea = GV_interbellum_charter days = 1095 }
+			}
+			set_country_flag = GV_TUR_investment_due
+			set_country_flag = GV_TUR_investment_ready
+			GV_TUR_investment_advance = yes
+		}
+	}
+
+	focus = {
+		id = GV_TUR_crisis_the_baghdad_railway_balance
+		icon = GFX_focus_generic_railroad
+		relative_position_id = GV_TUR_read_the_settlement
+		x = 13 y = 0
+		cost = 10
+		available = { has_completed_focus = GV_TUR_read_the_settlement }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		ai_will_do = { factor = 14 }
+		completion_reward = { add_political_power = 25
+			add_tech_bonus = { name = GV_TUR_crisis_the_baghdad_railway_balance bonus = 0.35 uses = 1 category = construction_tech }
+		}
+	}
+
+	focus = {
+		id = GV_TUR_crisis_retain_the_german_syndicate
+		icon = GFX_focus_GER_customs_union
+		relative_position_id = GV_TUR_crisis_the_baghdad_railway_balance
+		x = -2 y = 1
+		cost = 10
+		prerequisite = { focus = GV_TUR_crisis_the_baghdad_railway_balance }
+		mutually_exclusive = { focus = GV_TUR_crisis_an_ottoman_rail_directorate }
+		search_filters = { FOCUS_FILTER_INTERNAL_AFFAIRS }
+		ai_will_do = { factor = 9 }
+		completion_reward = { if = {
+				limit = {
+					has_idea = GV_interbellum_market
+				}
+				modify_timed_idea = { idea = GV_interbellum_market days = 270 }
+				add_tech_bonus = { name = GV_TUR_crisis_retain_the_german_syndicate bonus = 0.35 uses = 1 category = industry }
+			}
+			else = {
+				add_timed_idea = { idea = GV_interbellum_market days = 540 }
+			} }
+	}
+
+	focus = {
+		id = GV_TUR_crisis_an_ottoman_rail_directorate
+		icon = GFX_focus_generic_improve_the_administration
+		relative_position_id = GV_TUR_crisis_the_baghdad_railway_balance
+		x = 2 y = 1
+		cost = 10
+		prerequisite = { focus = GV_TUR_crisis_the_baghdad_railway_balance }
+		mutually_exclusive = { focus = GV_TUR_crisis_retain_the_german_syndicate }
+		search_filters = { FOCUS_FILTER_INTERNAL_AFFAIRS }
+		ai_will_do = { factor = 9 }
+		completion_reward = { if = {
+				limit = {
+					has_idea = GV_interbellum_central
+				}
+				modify_timed_idea = { idea = GV_interbellum_central days = 270 }
+				add_political_power = 20
+			}
+			else = {
+				add_timed_idea = { idea = GV_interbellum_central days = 540 }
+			} }
+	}
+
+	focus = {
+		id = GV_TUR_crisis_freight_against_interest
+		icon = GFX_goal_generic_trade
+		relative_position_id = GV_TUR_crisis_retain_the_german_syndicate
+		x = -1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_TUR_crisis_retain_the_german_syndicate }
+		search_filters = { FOCUS_FILTER_POLITICAL FOCUS_FILTER_INTERNAL_AFFAIRS }
+		ai_will_do = { factor = 10 }
+		completion_reward = { if = {
+				limit = {
+					has_idea = GV_interbellum_credit
+				}
+				modify_timed_idea = { idea = GV_interbellum_credit days = 270 }
+				add_tech_bonus = { name = GV_TUR_crisis_freight_against_interest bonus = 0.35 uses = 1 category = industry }
+			}
+			else = {
+				add_timed_idea = { idea = GV_interbellum_credit days = 540 }
+			} add_political_power = 10 }
+	}
+
+	focus = {
+		id = GV_TUR_crisis_the_anatolian_suppliers
+		icon = GFX_goal_generic_production
+		relative_position_id = GV_TUR_crisis_retain_the_german_syndicate
+		x = 1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_TUR_crisis_retain_the_german_syndicate }
+		search_filters = { FOCUS_FILTER_POLITICAL FOCUS_FILTER_INTERNAL_AFFAIRS }
+		ai_will_do = { factor = 10 }
+		completion_reward = { if = {
+				limit = {
+					has_idea = GV_interbellum_prod
+				}
+				modify_timed_idea = { idea = GV_interbellum_prod days = 270 }
+				add_tech_bonus = { name = GV_TUR_crisis_the_anatolian_suppliers bonus = 0.35 uses = 1 category = industry }
+			}
+			else = {
+				add_timed_idea = { idea = GV_interbellum_prod days = 540 }
+			} add_political_power = 10 }
+	}
+
+	focus = {
+		id = GV_TUR_crisis_engineers_for_the_vilayets
+		icon = GFX_focus_generic_education
+		relative_position_id = GV_TUR_crisis_an_ottoman_rail_directorate
+		x = -1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_TUR_crisis_an_ottoman_rail_directorate }
+		search_filters = { FOCUS_FILTER_POLITICAL FOCUS_FILTER_RESEARCH }
+		ai_will_do = { factor = 10 }
+		completion_reward = { add_tech_bonus = { name = GV_TUR_crisis_engineers_for_the_vilayets bonus = 0.45 uses = 1 category = support_tech } add_political_power = 10 }
+	}
+
+	focus = {
+		id = GV_TUR_crisis_the_southern_feeder_roads
+		icon = GFX_focus_generic_improve_roads
+		relative_position_id = GV_TUR_crisis_an_ottoman_rail_directorate
+		x = 1 y = 1
+		cost = 10
+		prerequisite = { focus = GV_TUR_crisis_an_ottoman_rail_directorate }
+		search_filters = { FOCUS_FILTER_POLITICAL FOCUS_FILTER_RESEARCH FOCUS_FILTER_INDUSTRY }
+		ai_will_do = { factor = 10 }
+		completion_reward = { if = { limit = { any_owned_state = { is_core_of = ROOT is_fully_controlled_by = ROOT infrastructure < 5 } } random_owned_controlled_state = { limit = { is_core_of = ROOT is_fully_controlled_by = ROOT infrastructure < 5 } add_building_construction = { type = infrastructure level = 1 instant_build = yes } } } else = { add_tech_bonus = { name = GV_TUR_crisis_the_southern_feeder_roads bonus = 0.45 uses = 1 category = construction_tech } } add_political_power = 10 }
+	}
+
+	focus = {
+		id = GV_TUR_crisis_the_mesopotamian_timetable
+		icon = GFX_goal_generic_positive_trade_relations
+		relative_position_id = GV_TUR_crisis_freight_against_interest
+		x = 3 y = 1
+		cost = 13
+		prerequisite = { focus = GV_TUR_crisis_freight_against_interest focus = GV_TUR_crisis_engineers_for_the_vilayets }
+		prerequisite = { focus = GV_TUR_crisis_the_anatolian_suppliers focus = GV_TUR_crisis_the_southern_feeder_roads }
+		search_filters = { FOCUS_FILTER_INTERNAL_AFFAIRS }
+		ai_will_do = { factor = 10 }
+		completion_reward = { if = {
+				limit = {
+					has_idea = GV_interbellum_shipping
+				}
+				modify_timed_idea = { idea = GV_interbellum_shipping days = 270 }
+				add_tech_bonus = { name = GV_TUR_crisis_the_mesopotamian_timetable bonus = 0.35 uses = 1 category = industry }
+			}
+			else = {
+				add_timed_idea = { idea = GV_interbellum_shipping days = 540 }
+			} country_event = { id = gv_interbellum.9 } }
+	}
+}

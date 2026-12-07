@@ -1,0 +1,218 @@
+add_namespace = ww1_colonial_aftermath
+
+country_event = {
+	id = ww1_colonial_aftermath.1
+	title = ww1_colonial_aftermath.1.t
+	desc = ww1_colonial_aftermath.1.d
+	picture = GFX_report_event_generic_sign_treaty2
+	is_triggered_only = yes
+	trigger = { WW1_suez_convention_available = yes }
+	option = {
+		name = ww1_colonial_aftermath.1.a
+		ai_chance = { factor = 55 }
+		clr_country_flag = WW1_suez_egyptian_tariff
+		ENG = { country_event = { id = ww1_colonial_aftermath.2 days = 7 } }
+	}
+	option = {
+		name = ww1_colonial_aftermath.1.b
+		ai_chance = { factor = 35 }
+		set_country_flag = WW1_suez_egyptian_tariff
+		ENG = { country_event = { id = ww1_colonial_aftermath.2 days = 7 } }
+	}
+	option = { name = ww1_colonial_aftermath.1.c ai_chance = { factor = 10 } add_political_power = 15 }
+}
+
+country_event = {
+	id = ww1_colonial_aftermath.2
+	title = ww1_colonial_aftermath.2.t
+	desc = { text = ww1_colonial_aftermath.2.fixed trigger = { EGY = { NOT = { has_country_flag = WW1_suez_egyptian_tariff } } } }
+	desc = { text = ww1_colonial_aftermath.2.tariff trigger = { EGY = { has_country_flag = WW1_suez_egyptian_tariff } } }
+	picture = GFX_report_event_generic_sign_treaty2
+	is_triggered_only = yes
+	trigger = { tag = ENG EGY = { WW1_suez_convention_available = yes } }
+	option = {
+		name = ww1_colonial_aftermath.2.a
+		trigger = { EGY = { WW1_suez_convention_available = yes } }
+		ai_chance = { factor = 80 modifier = { factor = 0.4 EGY = { has_country_flag = WW1_suez_egyptian_tariff } } }
+		if = {
+			limit = { EGY = { has_country_flag = WW1_suez_egyptian_tariff } }
+			add_political_power = -35
+			EGY = { add_timed_idea = { idea = WW1_suez_tariff_board days = 730 } }
+		}
+		else = {
+			add_political_power = -15
+			EGY = { add_timed_idea = { idea = WW1_suez_fixed_dues days = 730 } }
+		}
+		EGY = { country_event = { id = ww1_colonial_aftermath.3 } }
+	}
+	option = {
+		name = ww1_colonial_aftermath.2.b
+		ai_chance = { factor = 20 }
+		EGY = { country_event = { id = ww1_colonial_aftermath.4 } }
+	}
+}
+
+country_event = {
+	id = ww1_colonial_aftermath.3
+	title = ww1_colonial_aftermath.3.t
+	desc = ww1_colonial_aftermath.3.d
+	picture = GFX_report_event_generic_sign_treaty2
+	is_triggered_only = yes
+	option = { name = ww1_colonial_aftermath.3.a }
+}
+
+country_event = {
+	id = ww1_colonial_aftermath.4
+	title = ww1_colonial_aftermath.4.t
+	desc = ww1_colonial_aftermath.4.d
+	picture = GFX_report_event_generic_sign_treaty2
+	is_triggered_only = yes
+	option = { name = ww1_colonial_aftermath.4.a }
+}
+
+country_event = {
+	id = ww1_colonial_aftermath.10
+	title = ww1_colonial_aftermath.10.t
+	desc = ww1_colonial_aftermath.10.d
+	picture = GFX_report_event_senussi_order
+	is_triggered_only = yes
+	trigger = { tag = SES is_subject = no has_war = no has_country_flag = WW1_colonial_independence_won }
+	option = {
+		name = ww1_colonial_aftermath.10.a
+		ai_chance = { factor = 55 }
+		add_stability = 0.05
+		add_timed_idea = { idea = WW1_senussi_provincial_councils days = 730 }
+	}
+	option = {
+		name = ww1_colonial_aftermath.10.b
+		ai_chance = { factor = 45 }
+		add_stability = -0.03
+		army_experience = 10
+		add_timed_idea = { idea = WW1_senussi_unified_command days = 730 }
+	}
+}
+
+country_event = {
+	id = ww1_colonial_aftermath.20
+	title = ww1_colonial_aftermath.20.t
+	desc = ww1_colonial_aftermath.20.d
+	picture = GFX_report_event_generic_sign_treaty2
+	is_triggered_only = yes
+	trigger = { WW1_african_concessions_available = yes }
+	immediate = {
+		random_owned_state = {
+			limit = { is_on_continent = africa is_fully_controlled_by = ROOT naval_base > 0 }
+			save_event_target_as = WW1_concession_port
+		}
+		random_neighbor_country = {
+			limit = {
+				WW1_colonial_pact_partner = yes
+				NOT = {
+					AND = {
+						is_guaranteed_by = ROOT
+						ROOT = { is_guaranteed_by = PREV }
+					}
+				}
+			}
+			save_event_target_as = WW1_concession_neighbour
+		}
+	}
+	option = {
+		name = ww1_colonial_aftermath.20.a
+		trigger = { has_event_target = WW1_concession_port GER = { exists = yes has_capitulated = no NOT = { has_war_with = ROOT } } }
+		ai_chance = { factor = 45 }
+		GER = { country_event = { id = ww1_colonial_aftermath.21 days = 7 } }
+	}
+	option = {
+		name = ww1_colonial_aftermath.20.b
+		trigger = { has_event_target = WW1_concession_neighbour }
+		ai_chance = { factor = 35 }
+		event_target:WW1_concession_neighbour = { country_event = { id = ww1_colonial_aftermath.22 days = 7 } }
+	}
+	option = { name = ww1_colonial_aftermath.20.c ai_chance = { factor = 20 } add_political_power = 25 }
+}
+
+country_event = {
+	id = ww1_colonial_aftermath.21
+	title = ww1_colonial_aftermath.21.t
+	desc = ww1_colonial_aftermath.21.d
+	picture = GFX_report_event_generic_sign_treaty2
+	is_triggered_only = yes
+	trigger = { tag = GER FROM = { exists = yes } }
+	option = {
+		name = ww1_colonial_aftermath.21.a
+		trigger = {
+			has_capitulated = no
+			FROM = { WW1_african_concessions_available = yes }
+			event_target:WW1_concession_port = { is_owned_by = FROM is_fully_controlled_by = FROM naval_base > 0 }
+		}
+		ai_chance = { factor = 65 }
+		add_political_power = -50
+		event_target:WW1_concession_port = {
+			set_variable = { FROM.WW1_leased_port_state = THIS.id }
+			add_extra_state_shared_building_slots = 1
+			add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+		}
+		FROM = {
+			add_timed_idea = { idea = WW1_german_commercial_lease days = 730 }
+			country_event = { id = ww1_colonial_aftermath.23 }
+		}
+	}
+	option = {
+		name = ww1_colonial_aftermath.21.b
+		ai_chance = { factor = 35 }
+		FROM = { country_event = { id = ww1_colonial_aftermath.24 } }
+	}
+}
+
+country_event = {
+	id = ww1_colonial_aftermath.22
+	title = ww1_colonial_aftermath.22.t
+	desc = ww1_colonial_aftermath.22.d
+	picture = GFX_report_event_generic_sign_treaty2
+	is_triggered_only = yes
+	trigger = { FROM = { exists = yes } }
+	option = {
+		name = ww1_colonial_aftermath.22.a
+		trigger = {
+			WW1_colonial_pact_partner = yes
+			is_neighbor_of = FROM
+			FROM = { has_war = no is_subject = no has_capitulated = no }
+		}
+		ai_chance = { factor = 65 }
+		give_guarantee = FROM
+		FROM = { give_guarantee = ROOT country_event = { id = ww1_colonial_aftermath.25 } }
+	}
+	option = {
+		name = ww1_colonial_aftermath.22.b
+		ai_chance = { factor = 35 }
+		FROM = { country_event = { id = ww1_colonial_aftermath.24 } }
+	}
+}
+
+country_event = {
+	id = ww1_colonial_aftermath.23
+	title = ww1_colonial_aftermath.23.t
+	desc = ww1_colonial_aftermath.23.d
+	picture = GFX_report_event_generic_sign_treaty2
+	is_triggered_only = yes
+	option = { name = ww1_colonial_aftermath.report }
+}
+
+country_event = {
+	id = ww1_colonial_aftermath.24
+	title = ww1_colonial_aftermath.24.t
+	desc = ww1_colonial_aftermath.24.d
+	picture = GFX_report_event_generic_sign_treaty2
+	is_triggered_only = yes
+	option = { name = ww1_colonial_aftermath.report }
+}
+
+country_event = {
+	id = ww1_colonial_aftermath.25
+	title = ww1_colonial_aftermath.25.t
+	desc = ww1_colonial_aftermath.25.d
+	picture = GFX_report_event_generic_sign_treaty2
+	is_triggered_only = yes
+	option = { name = ww1_colonial_aftermath.report }
+}

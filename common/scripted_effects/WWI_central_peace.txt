@@ -80,10 +80,47 @@ WW1_CP_anchor_russian_major = {
 		}
 	}
 }
+# Belgium's WWI king normally leads the democratic government.
+WW1_CP_restore_belgian_monarch = {
+	BEL = {
+		if = {
+			limit = {
+				is_subject_of = GER
+				has_government = neutrality
+				owns_state = 6
+				has_character = BEL_albert_i
+				NOT = { has_country_flag = WW1_CP_belgian_monarch_installed }
+			}
+			if = {
+				limit = { BEL_albert_i = { has_ideology = despotism } }
+				promote_character = { character = BEL_albert_i ideology = despotism }
+			}
+			else = {
+				BEL_albert_i = {
+					add_country_leader_role = {
+						promote_leader = yes
+						country_leader = { ideology = despotism expire = "1965.1.1.1" }
+					}
+				}
+			}
+			set_country_flag = WW1_CP_belgian_monarch_installed
+		}
+	}
+}
+
 WW1_CP_reconcile_peace = {
 	if = {
 		limit = { tag = GER has_start_date < 1936.1.1 date < 1936.1.1 has_global_flag = welcome_event_WW1_active }
 		WW1_CP_queue_japanese_terms = yes
+		if = {
+			limit = {
+				has_global_flag = WW1_CP_western_settlement_signed
+				has_global_flag = belgium_neutrality_violated
+				NOT = { has_global_flag = player_wants_custom_peacedeals }
+				country_exists = BEL
+			}
+			WW1_CP_restore_belgian_monarch = yes
+		}
 		# Apply the omitted handover once in saves that already formed German East Asia.
 		if = {
 			limit = { MAL = { has_cosmetic_tag = MAL_GEA is_subject_of = GER NOT = { has_country_flag = WW1_CP_papua_handover_processed } } }
@@ -100,6 +137,71 @@ WW1_CP_reconcile_peace = {
 			clr_global_flag = central_powers_victory
 			clr_global_flag = kaiserschlachtvictory
 			set_global_flag = WW1_french_armistice_signed
+		}
+		# Apply the omitted term once when loading an existing German victory.
+		if = {
+			limit = {
+				has_global_flag = central_powers_victory
+				NOT = { has_global_flag = WW1_CP_african_colonies_settled }
+				NOT = { has_global_flag = player_wants_custom_peacedeals }
+				NOT = { has_global_flag = compiegne }
+				NOT = { has_global_flag = versailles }
+				NOT = { has_war_with = FRA }
+				NOT = { has_war_with = ENG }
+				OR = {
+					has_global_flag = WW1_CP_final_settlement_signed
+					AND = { WW1_CP_western_terms_available = yes WW1_CP_eastern_resistance_active = no WW1_CP_far_east_resistance_active = no }
+				}
+			}
+			WW1_CP_return_african_colonies = yes
+		}
+		# Older peace terms returned the coast but left the Hashemites at Tayma.
+		if = {
+			limit = {
+				has_global_flag = WW1_CP_ottoman_terms_processed
+				NOT = { has_global_flag = WW1_CP_tayma_terms_processed }
+				has_global_flag = WW1_CP_western_settlement_signed
+			}
+			set_global_flag = WW1_CP_tayma_terms_processed
+			if = {
+				limit = {
+					NOT = { has_global_flag = player_wants_custom_peacedeals }
+					WW1_CP_TUR_can_receive_terms = yes
+					NOT = { ENG = { is_in_faction_with = GER } }
+					HEJ = { NOT = { is_in_faction_with = GER } }
+					855 = { is_owned_by = TUR }
+					679 = { is_owned_by = TUR }
+					856 = { is_owned_by = TUR }
+					1106 = { is_owned_by = HEJ OR = { is_controlled_by = HEJ is_controlled_by = TUR } }
+					WW1_CP_british_terms_available = yes
+				}
+				1106 = { transfer_state_to = TUR }
+			}
+		}
+		# Repair missed Ottoman awards once in recent, already concluded campaigns.
+		if = {
+			limit = {
+				has_global_flag = { flag = central_powers_victory days < 731 }
+				has_global_flag = WW1_CP_western_settlement_signed
+				NOT = { has_global_flag = WW1_CP_ottoman_terms_processed }
+				NOT = { has_global_flag = player_wants_custom_peacedeals }
+				WW1_CP_western_terms_available = yes
+			}
+			WW1_CP_settle_ottoman_british_terms = yes
+			if = {
+				limit = { WW1_CP_TUR_can_receive_terms = yes }
+				if = {
+					limit = { has_global_flag = entente_greece_defeated 1042 = { is_owned_by = GRE } }
+					TUR = { country_event = { id = kaiserschlachtvictory.244 days = 1 } }
+				}
+				if = {
+					limit = {
+						164 = { is_owned_by = ITA }
+						ITA = { NOT = { is_in_faction_with = GER } OR = { has_global_flag = italyentente has_country_flag = WW1_CP_fought_germany } }
+					}
+					TUR = { transfer_state = 164 add_state_core = 164 }
+				}
+			}
 		}
 		FRA = {
 			if = {
@@ -193,11 +295,19 @@ WW1_CP_sign_western_settlement = {
 			}
 			country_event = { id = kaiserschlachtvictory.249 days = 10 } # Fate of French Indochina
 			if = {
-				limit = {has_global_flag = italyentente}
+				limit = {
+					ITA = {
+						NOT = { is_in_faction_with = GER }
+						OR = { has_global_flag = italyentente has_country_flag = WW1_CP_fought_germany }
+					}
+				}
 				country_event = { id = kaiserschlachtvictory.246 days = 20 } #Italian lands
 			}
 
-			country_event = { id = kaiserschlachtvictory.245 days = 20 } #Balkans
+			if = {
+				limit = { NOT = { country_exists = YUG } }
+				country_event = { id = kaiserschlachtvictory.245 days = 20 } #Balkans
+			}
 			country_event =  {id = kaiserschlachtvictory.242 days = 5 } #To frankfurt - German-French Border.
 
 			if = {
@@ -215,7 +325,7 @@ WW1_CP_sign_western_settlement = {
 				}
 				country_event = { id = kaiserschlachtvictory.123 days = 10 } #Treaty of Ghent
 			}
-			country_event = { id = kaiserschlachtvictory.257 days = 12 } # Africa and East Asia
+			country_event = { id = kaiserschlachtvictory.257 days = 12 } # Overseas negotiations
 			if = {
 				limit = { WW1_CP_british_terms_available = yes 446 = { is_owned_by = ENG } }
 				country_event = { id = kaiserschlachtvictory.129 days = 17 } # Egypt and Suez
@@ -226,33 +336,15 @@ WW1_CP_sign_western_settlement = {
 			}
 
 			if = {
-				limit = {
-					TUR = { is_in_faction_with = GER }
-					WW1_CP_british_terms_available = yes
-					NOT = {
-						AND = {
-							has_global_flag = GE1_anglo_german_alliance
-							ENG = { is_in_faction_with = GER }
-						}
-					}
-					OR = {
-						ENG = { has_country_flag = WW1_CP_british_war_concluded }
-						656 = {
-							is_owned_by = ENG
-							NOT = { is_controlled_by = ENG }
-						}
-					}
+				limit = { has_global_flag = entente_greece_defeated }
+				if = {
+					limit = { BUL = { exists = yes is_in_faction_with = GER } }
+					BUL = { country_event = { id = kaiserschlachtvictory.244 days = 25 } }
 				}
-				country_event = { id = kaiserschlachtvictory.248 days = 10 } #Kuwait
-			}
-
-			if = {
-				limit = {
-					has_global_flag = entente_greece_defeated
-					BUL = { is_in_faction_with = GER }
-					TUR = { is_in_faction_with = GER }
+				if = {
+					limit = { WW1_CP_TUR_can_receive_terms = yes }
+					TUR = { country_event = { id = kaiserschlachtvictory.244 days = 25 } }
 				}
-				country_event = { id = kaiserschlachtvictory.244 days = 25 } #Constantinople
 			}
 		}
 		1010 = { set_state_name = "Nanzig" }
@@ -282,6 +374,73 @@ WW1_CP_sign_western_settlement = {
 				WW1_CP_apply_british_armistice_terms = yes
 			}
 		}
+		# Resolve British awards after the armistices have restored state ownership.
+		WW1_CP_settle_ottoman_british_terms = yes
+	}
+}
+
+WW1_CP_settle_ottoman_british_terms = {
+	set_global_flag = WW1_CP_ottoman_terms_processed
+	set_global_flag = WW1_CP_tayma_terms_processed
+	if = {
+		limit = {
+			WW1_CP_TUR_can_receive_terms = yes
+			WW1_CP_british_terms_available = yes
+			NOT = { ENG = { is_in_faction_with = GER } }
+		}
+		every_state = {
+			limit = {
+				OR = {
+					AND = {
+						OR = { state = 183 state = 658 }
+						WW1_CP_british_holding = yes
+					}
+					AND = {
+						OR = {
+							state = 855 state = 679 state = 856
+							AND = { state = 1106 is_owned_by = HEJ }
+						}
+						OR = {
+							WW1_CP_british_holding = yes
+							AND = {
+								is_owned_by = HEJ
+								HEJ = {
+									NOT = { is_in_faction_with = GER }
+									OR = { has_global_flag = WWI_hejaz_revolt has_country_flag = WW1_CP_fought_germany has_country_flag = WW1_CP_was_entente_member AND = { has_start_date > 1917.12.31 has_start_date < 1919.1.1 } }
+								}
+							}
+						}
+					}
+				}
+			}
+			transfer_state_to = TUR
+		}
+		if = {
+			limit = { WW1_CP_kuwait_available = yes }
+			GER = { country_event = { id = kaiserschlachtvictory.248 days = 10 } }
+		}
+	}
+}
+
+# German scope, once at the final settlement. Preserve later releases and peace deals.
+WW1_CP_return_african_colonies = {
+	set_global_flag = WW1_CP_african_colonies_settled
+	set_global_flag = WW1_CP_togoland_settled
+	every_state = {
+		limit = {
+			WW1_CP_german_african_colony = yes
+			owner = { OR = { tag = GER tag = FRA tag = ENG tag = BEL tag = SAF } }
+			controller = { OR = { tag = GER tag = FRA tag = ENG tag = BEL tag = SAF } }
+			NOT = { AND = { is_fully_controlled_by = GER is_owned_by = GER } }
+		}
+		if = { limit = { NOT = { is_owned_by = GER } } transfer_state_to = GER }
+		set_state_controller_to = GER
+		GER = { set_country_flag = WW1_CP_african_handover }
+	}
+	if = {
+		limit = { has_country_flag = WW1_CP_african_handover }
+		clr_country_flag = WW1_CP_african_handover
+		news_event = { id = ww1_colonial_crisis.100 days = 2 }
 	}
 }
 
@@ -303,6 +462,11 @@ WW1_CP_complete_settlement = {
 		}
 		set_global_flag = kaiserschlachtvictory
 		set_global_flag = central_powers_victory
+		# Give every active country its victory-era programme immediately. The
+		# daily repair effect covers releases and saves made after this point.
+		every_country = { WW1_assign_german_victory_focus = yes }
+		WW1_CP_return_african_colonies = yes
+		WW1_begin_colonial_crisis = yes
 		news_event = { id = ww1_postwar_news.11 days = 8 }
 		country_event = { id = kaiserschlachtvictory.259 days = 60 }
 	}
@@ -337,28 +501,20 @@ WW1_CP_settle_german_east_asian_papua = {
 
 WW1_CP_apply_british_armistice_terms = {
 	GER = {
-		if = { limit = { 541 = { owner = { OR = { tag = ENG is_subject_of = ENG tag = GER } } OR = { is_fully_controlled_by = OWNER is_fully_controlled_by = GER } } } transfer_state = 541 } #sudwest
-		if = { limit = { 546 = { owner = { OR = { tag = ENG is_subject_of = ENG tag = GER } } OR = { is_fully_controlled_by = OWNER is_fully_controlled_by = GER } } } transfer_state = 546 } #tanga
-		if = { limit = { 768 = { owner = { OR = { tag = ENG is_subject_of = ENG tag = GER } } OR = { is_fully_controlled_by = OWNER is_fully_controlled_by = GER } } } transfer_state = 768 } #Rwanda
-		if = { limit = { 769 = { owner = { OR = { tag = ENG is_subject_of = ENG tag = GER } } OR = { is_fully_controlled_by = OWNER is_fully_controlled_by = GER } } } transfer_state = 769 } #Burundi
-		if = { limit = { 777 = { owner = { OR = { tag = ENG is_subject_of = ENG tag = GER } } OR = { is_fully_controlled_by = OWNER is_fully_controlled_by = GER } } } transfer_state = 777 } #togo
 		if = { limit = { 1073 = { owner = { OR = { tag = ENG is_subject_of = ENG tag = GER tag = INS } } OR = { is_fully_controlled_by = OWNER is_fully_controlled_by = GER } } } transfer_state = 1073 } #German Papua
 		if = { limit = { 726 = { owner = { OR = { tag = ENG is_subject_of = ENG tag = GER } } OR = { is_fully_controlled_by = OWNER is_fully_controlled_by = GER } } } transfer_state = 726 } #German Samoa
 		if = { limit = { 737 = { owner = { OR = { tag = ENG is_subject_of = ENG tag = GER } } OR = { is_fully_controlled_by = OWNER is_fully_controlled_by = GER } } } transfer_state = 737 } #Bismarck
 		if = { limit = { 1070 = { owner = { OR = { tag = ENG is_subject_of = ENG tag = GER } } OR = { is_fully_controlled_by = OWNER is_fully_controlled_by = GER } } } transfer_state = 1070 } #German Solomon
-		if = { limit = { 1035 = { owner = { OR = { tag = ENG is_subject_of = ENG tag = GER } } OR = { is_fully_controlled_by = OWNER is_fully_controlled_by = GER } } } transfer_state = 1035 } #West Cameroon
 	}
 	if = {
-		limit = {
-			SAF = { is_subject_of = ENG has_capitulated = yes }
+		limit = { WW1_CP_TUR_can_receive_terms = yes EN3 = { is_subject_of = ENG } }
+		# Reserve both Kuwaiti districts for the German delegation's separate choice.
+		ENG = {
+			if = { limit = { 656 = { is_owned_by = EN3 } } transfer_state = 656 }
+			if = { limit = { 1097 = { is_owned_by = EN3 } } transfer_state = 1097 }
 		}
-		ENG = {end_puppet = SAF}
-		GER = {puppet = SAF}
-	}
-	if = {
-		limit = { TUR = { is_in_faction_with = GER } EN3 = { is_subject_of = ENG } NOT = { has_global_flag = armistice_of_mudros } }
 		TUR = {
-			annex_country = { target = EN3 transfer_troops = no }
+			if = { limit = { country_exists = EN3 } annex_country = { target = EN3 transfer_troops = no } }
 		}
 	}
 	else_if = {

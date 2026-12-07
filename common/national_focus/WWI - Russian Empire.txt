@@ -624,7 +624,15 @@ focus_tree = {
 		icon = GFX_focus_generic_soviet_politics
 		cost = 10
 		available_if_capitulated = no
-		available = { date < 1919.1.1 has_global_flag = lenin_in_russia has_global_flag = lenin_returned_100_days_ago date > 1917.10.24 NOT = { has_global_flag = october_revolution } }
+		cancel_if_invalid = yes
+		available = {
+			RUS_ww1_october_context = yes
+			date < 1919.1.1
+			date > 1917.10.24
+			has_global_flag = lenin_in_russia
+			has_global_flag = lenin_returned_100_days_ago
+			NOT = { has_global_flag = october_revolution }
+		}
 		search_filters = { FOCUS_FILTER_POLITICAL }
 		ai_will_do = { factor = 2 }
 		completion_reward = {
@@ -1484,7 +1492,12 @@ focus_tree = {
 		prerequisite = { focus = RUS_railway_construction }
 	}
 
-	focus = { id = RUS_ww1_expansion_war_industry_committees cost = 5  available = { date < 1926.1.1 date > 1915.5.1 has_war = yes } ai_will_do = { factor = 5 } search_filters = { FOCUS_FILTER_POLITICAL } completion_reward = { add_equipment_to_stockpile = { type = early_infantry_equipment_1 amount = 750 producer = RIE } }
+	focus = { id = RUS_ww1_expansion_war_industry_committees cost = 5  available = { date < 1926.1.1 date > 1915.5.1 has_war = yes } ai_will_do = { factor = 5 } search_filters = { FOCUS_FILTER_POLITICAL } completion_reward = {
+		if = {
+			limit = { has_start_date < 1936.1.1 date < 1936.1.1 }
+			endsieg_ww1_commission_arms_factory = yes
+		}
+		 add_equipment_to_stockpile = { type = early_infantry_equipment_1 amount = 750 producer = RIE } }
 		icon = GFX_focus_generic_communist_industry
 		relative_position_id = RUS_production_reserves
 		x = -1
@@ -1560,7 +1573,12 @@ focus_tree = {
 		prerequisite = { focus = RUS_ww1_expansion_frontier_flying_stations }
 	}
 
-	focus = { id = RUS_ww1_expansion_depot_tool_contracts cost = 5  available = { date < 1926.1.1  } ai_will_do = { factor = 5 } search_filters = { FOCUS_FILTER_POLITICAL } completion_reward = { add_tech_bonus = { name = RUS_ww1_expansion_depot_tool_contracts bonus = 0.25 uses = 1 category = industry } }
+	focus = { id = RUS_ww1_expansion_depot_tool_contracts cost = 5  available = { date < 1926.1.1  } ai_will_do = { factor = 5 } search_filters = { FOCUS_FILTER_POLITICAL } completion_reward = {
+		if = {
+			limit = { has_start_date < 1936.1.1 date < 1936.1.1 }
+			add_equipment_to_stockpile = { type = support_equipment_1 amount = 120 producer = ROOT }
+		}
+		 add_tech_bonus = { name = RUS_ww1_expansion_depot_tool_contracts bonus = 0.25 uses = 1 category = industry } }
 		icon = GFX_focus_generic_industrial_experts
 		relative_position_id = RUS_industrial_effort
 		x = 1
@@ -1757,7 +1775,12 @@ focus_tree = {
   available = { date < 1936.1.1 }
   search_filters = { FOCUS_FILTER_INDUSTRY }
   ai_will_do = { factor = 4 modifier = { factor = 2 is_historical_focus_on = yes } }
-  completion_reward = { add_tech_bonus = { name = RUS_railway_rolling_stock bonus = 0.25 uses = 1 category = industry } }
+  completion_reward = {
+      if = {
+          limit = { has_start_date < 1936.1.1 date < 1936.1.1 }
+          add_equipment_to_stockpile = { type = early_train_equipment_1 amount = 8 producer = ROOT }
+      }
+      add_tech_bonus = { name = RUS_railway_rolling_stock bonus = 0.25 uses = 1 category = industry } }
 		relative_position_id = RUS_moscow_machineworks
 		x = 0
 		y = 1
@@ -1865,6 +1888,13 @@ focus_tree = {
 		search_filters = { FOCUS_FILTER_ARMY_XP }
 		ai_will_do = { factor = 2 }
 		completion_reward = {
+			if = {
+				limit = { has_start_date < 1936.1.1 date < 1936.1.1 }
+				if = {
+					limit = { NOT = { has_idea = WW1_GEN_field_dressing_stations } }
+					add_timed_idea = { idea = WW1_GEN_field_dressing_stations days = 365 }
+				}
+			}
 			 army_experience = 10
 		}
 		relative_position_id = RUS_engineer_corps
@@ -2233,6 +2263,13 @@ focus_tree = {
   search_filters = { FOCUS_FILTER_AIR_XP FOCUS_FILTER_NAVY_XP }
   ai_will_do = { factor = 2 }
   completion_reward = {
+      if = {
+          limit = { has_start_date < 1936.1.1 date < 1936.1.1 }
+          if = {
+              limit = { NOT = { has_idea = WW1_GEN_maritime_training } }
+              add_timed_idea = { idea = WW1_GEN_maritime_training days = 365 }
+          }
+      }
              navy_experience = 10 air_experience = 10
         }
 		x = 59

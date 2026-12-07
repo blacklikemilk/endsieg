@@ -1,48 +1,43 @@
 WW1_GER_eastern_settlement = {
 	WW1_eastern_armistice = {
 		icon = generic_prepare_civil_war
+		days_re_enable = 60
+		fire_only_once = no
 		available = {
-			custom_trigger_tooltip = { tooltip = WW1_eastern_diplomats_free_tt WW1_eastern_can_send_terms = yes }
-			custom_trigger_tooltip = { tooltip = WW1_eastern_armistice_advance_tt WW1_eastern_initial_advance = yes }
+			custom_trigger_tooltip = { tooltip = WW1_eastern_can_open_tt WW1_eastern_can_send_terms = yes }
 		}
 		complete_effect = {
-			custom_effect_tooltip = WW1_eastern_armistice_terms_tt
-			hidden_effect = { WW1_eastern_send_lesser_terms = { TERMS = armistice } }
-		}
-		ai_will_do = { factor = 0 }
-	}
-
-	WW1_eastern_baltic_terms = {
-		icon = generic_prepare_civil_war
-		available = {
-			custom_trigger_tooltip = { tooltip = WW1_eastern_diplomats_free_tt WW1_eastern_can_send_terms = yes }
-			custom_trigger_tooltip = { tooltip = WW1_eastern_baltic_advance_tt WW1_eastern_baltic_advance = yes }
-			custom_trigger_tooltip = {
-				tooltip = WW1_eastern_baltic_land_tt
+			custom_effect_tooltip = WW1_eastern_convene_tt
+			hidden_effect = {
 				if = {
 					limit = { SOV = { WW1_eastern_russian_belligerent = yes } }
-					OR = { SOV = { owns_state = 190 } SOV = { owns_state = 808 } }
+					SOV = { WW1_eastern_open_conference = yes }
 				}
-				else = { OR = { RIE = { owns_state = 190 } RIE = { owns_state = 808 } } }
+				else_if = {
+					limit = { RIE = { WW1_eastern_russian_belligerent = yes } }
+					RIE = { WW1_eastern_open_conference = yes }
+				}
 			}
 		}
-		complete_effect = {
-			custom_effect_tooltip = WW1_eastern_baltic_terms_tt
-			hidden_effect = { WW1_eastern_send_lesser_terms = { TERMS = baltic } }
+		ai_will_do = {
+			factor = 1
+			modifier = {
+				factor = 0
+				NOT = {
+					OR = {
+						RIE = { is_ai = no WW1_eastern_russian_belligerent = yes }
+						SOV = { is_ai = no WW1_eastern_russian_belligerent = yes }
+						WW1_eastern_full_advance = yes
+						AND = {
+							surrender_progress > 0.1
+							OR = {
+								RIE = { WW1_eastern_can_claim_austrian_land = yes }
+								SOV = { WW1_eastern_can_claim_austrian_land = yes }
+							}
+						}
+					}
+				}
+			}
 		}
-		ai_will_do = { factor = 0 }
-	}
-
-	WW1_eastern_brest_terms = {
-		icon = generic_prepare_civil_war
-		available = {
-			custom_trigger_tooltip = { tooltip = WW1_eastern_diplomats_free_tt WW1_eastern_can_send_terms = yes }
-			custom_trigger_tooltip = { tooltip = WW1_eastern_full_advance_tt WW1_eastern_full_advance = yes }
-		}
-		complete_effect = {
-			custom_effect_tooltip = WW1_eastern_brest_terms_tt
-			hidden_effect = { WW1_GER_authorize_brest_from_advance = yes }
-		}
-		ai_will_do = { factor = 0 }
 	}
 }

@@ -1,0 +1,73 @@
+# Country scope. A separate colonial or Balkan armistice is insufficient.
+INT_great_war_field_armies_at_peace = {
+	OR = {
+		has_global_flag = versailles
+		has_global_flag = central_powers_victory
+		AND = {
+			has_global_flag = compiegne
+			NOT = { has_global_flag = ww1_compiegne_armistice_failed }
+		}
+		AND = {
+			has_global_flag = player_wants_custom_peacedeals
+			has_country_flag = INT_ww1_field_army_participant
+			INT_great_war_main_front_active = no
+			NOT = {
+				any_country = {
+					has_country_flag = INT_ww1_field_army_participant
+					any_enemy_country = { has_country_flag = INT_ww1_field_army_participant }
+				}
+			}
+		}
+	}
+}
+
+INT_great_war_main_front_active = {
+	OR = {
+		GER = { OR = { has_war_with = FRA has_war_with = ENG has_war_with = RIE has_war_with = SOV } }
+		AUH = { OR = { has_war_with = FRA has_war_with = RIE has_war_with = ITA has_war_with = SER } }
+	}
+}
+
+INT_was_great_war_belligerent = {
+	OR = {
+		has_country_flag = INT_ww1_field_army_participant
+		# Evidence retained in older saves after wars and factions have dissolved.
+		tag = GER
+		has_country_flag = INT_fought_germany_in_great_war
+		has_country_flag = WW1_CP_fought_germany
+		has_country_flag = WW1_CP_separate_armistice_signed
+		has_country_flag = WW1_AUH_fought_entente
+		has_country_flag = WW1_BUL_in_compiegne_settlement
+		has_country_flag = RUS_ww1_fought_eastern_war
+		has_country_flag = rch_fought_germany
+		has_country_flag = qing_entente_belligerent
+		has_country_flag = WW1_entente_russian_victor
+	}
+}
+
+# Division scope. Line formations are released before specialist formations.
+INT_ww1_line_infantry = {
+	OR = { division_has_majority_template = infantry division_has_majority_template = militia }
+}
+
+INT_ww1_army_loans_settled = {
+	# num_divisions counts controlled troops. Wait for loaned formations to
+	# return before computing a national quota or selecting units for release.
+	NOT = {
+		any_other_country = {
+			OR = {
+				received_expeditionary_forces = { sender = PREV value > 0 }
+				PREV = { received_expeditionary_forces = { sender = PREV value > 0 } }
+			}
+		}
+	}
+}
+
+INT_ww1_can_release_field_army = {
+	has_war = no
+	has_civil_war = no
+	has_capitulated = no
+	num_divisions > 31
+	INT_ww1_army_loans_settled = yes
+	NOT = { has_template = "INT_ww1_release_depot" }
+}

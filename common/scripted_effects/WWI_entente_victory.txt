@@ -1,0 +1,113 @@
+# German scope, before the Compiègne white peaces and the release of clients.
+WW1_record_entente_victors = {
+	if = {
+		limit = {
+			NOT = { has_global_flag = treaty_of_brest_litovsk }
+			NOT = { has_global_flag = WW1_eastern_separate_peace_signed }
+			NOT = { has_global_flag = player_wants_custom_peacedeals }
+		}
+		if = {
+			limit = { RIE = { WW1_fighting_entente_victor = yes } }
+			RIE = { set_country_flag = WW1_entente_russian_victor }
+		}
+		else_if = {
+			limit = { WHR = { WW1_fighting_entente_victor = yes } }
+			WHR = { set_country_flag = WW1_entente_russian_victor }
+		}
+		else_if = {
+			limit = { SOV = { WW1_fighting_entente_victor = yes } }
+			SOV = { set_country_flag = WW1_entente_russian_victor }
+		}
+		if = {
+			limit = {
+				FRA = {
+					WW1_fighting_entente_victor = yes
+					any_other_country = {
+						WW1_is_entente_russian_victor = yes
+						is_in_faction_with = FRA
+						has_war_together_with = FRA
+					}
+				}
+			}
+			set_global_flag = WW1_entente_france_victor
+		}
+	}
+}
+
+# State scope. Keep local cores and assign ownership and control together.
+WW1_cede_state_to_entente_russia = {
+	if = {
+		limit = { RIE = { WW1_is_entente_russian_victor = yes } }
+		transfer_state_to = RIE
+	}
+	else_if = {
+		limit = { WHR = { WW1_is_entente_russian_victor = yes } }
+		transfer_state_to = WHR
+	}
+	else_if = {
+		limit = { SOV = { WW1_is_entente_russian_victor = yes } }
+		transfer_state_to = SOV
+	}
+}
+
+WW1_restore_russian_poland_and_galicia = {
+	# The 1916 start uses direct German rule, 1918 uses a Polish regency.
+	every_state = {
+		limit = {
+			OR = { state = 10 state = 87 state = 90 state = 92 state = 97 state = 98 state = 1026 state = 1028 }
+			OR = {
+				is_owned_by = GER
+				AND = { is_owned_by = POL POL = { is_subject_of = GER } }
+			}
+		}
+		WW1_cede_state_to_entente_russia = yes
+	}
+	# Vienna may already have ceded Galicia to the national councils.
+	# Districts still under Vienna are settled when its own armistice fires.
+	every_state = {
+		limit = {
+			OR = { state = 88 state = 89 state = 91 }
+			OR = {
+				is_owned_by = WUR
+				is_owned_by = GER
+				AND = { is_owned_by = POL has_global_flag = WW1_AUH_historical_dissolution_done }
+			}
+		}
+		WW1_cede_state_to_entente_russia = yes
+	}
+}
+
+# Let a human victor initiate the proposal. France chairs a two-player conference.
+WW1_entente_open_german_partition = {
+	if = {
+		limit = { WW1_entente_partition_available = yes }
+		if = {
+			limit = { FRA = { is_ai = yes } any_country = { WW1_is_entente_russian_victor = yes is_ai = no } }
+			every_country = {
+				limit = { WW1_is_entente_russian_victor = yes is_ai = no }
+				country_event = { id = ww1_entente_partition.1 days = 1 }
+			}
+		}
+		else = { FRA = { country_event = { id = ww1_entente_partition.1 days = 1 } } }
+	}
+}
+
+# German scope. Use the mod's state boundaries, including the split Rhineland.
+WW1_entente_partition_germany = {
+	set_global_flag = WW1_entente_germany_partitioned
+	every_owned_state = {
+		limit = { OR = { state = 52 state = 54 } }
+		add_core_of = BAY
+		transfer_state_to = BAY
+	}
+	65 = { add_core_of = SAX transfer_state_to = SAX }
+	every_owned_state = {
+		limit = { OR = { state = 42 state = 51 state = 984 state = 1027 state = 1044 } }
+		add_core_of = RHI
+		transfer_state_to = RHI
+	}
+	BAY = { set_capital = { state = 52 } set_politics = { ruling_party = democratic elections_allowed = yes } }
+	SAX = { set_capital = { state = 65 } set_politics = { ruling_party = democratic elections_allowed = yes } }
+	RHI = { set_capital = { state = 984 } set_politics = { ruling_party = democratic elections_allowed = yes } }
+	news_event = { id = ww1_entente_partition.3 hours = 1 }
+}

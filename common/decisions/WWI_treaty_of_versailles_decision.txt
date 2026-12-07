@@ -153,10 +153,27 @@ ww1_postwar_settlement_category = {
 					country_lock_all_division_template = yes
 				}
 
-				POL = {
-					transfer_state = 762
-					transfer_state = 86
-					transfer_state = 807
+				if = {
+					limit = { WW1_entente_russian_award_active = yes }
+					# The corridor, Danzig, Poznan and Upper Silesia form one settlement.
+					every_owned_state = {
+						limit = { OR = { state = 762 state = 86 state = 807 state = 85 } }
+						WW1_cede_state_to_entente_russia = yes
+					}
+					85 = { if = { limit = { owner = { WW1_is_entente_russian_victor = yes } } remove_core_of = GER } }
+				}
+				else = {
+					POL = {
+						transfer_state = 762
+						transfer_state = 86
+						transfer_state = 807
+					}
+					85 = {
+						add_core_of = DNZ
+						remove_core_of = GER
+						set_demilitarized_zone = yes
+					}
+					DNZ = { transfer_state = 85 }
 				}
 				DEN = {
 					transfer_state = 912
@@ -187,17 +204,6 @@ ww1_postwar_settlement_category = {
 	            28 = {
 	                remove_core_of = GER
 	                add_core_of = FRA
-	            }
-
-	            # Establish an independent Free City of Danzig. Assigning the state
-	            # directly to DNZ avoids removing its tag during treaty cleanup.
-	            85 = {
-	                add_core_of = DNZ
-	                remove_core_of = GER
-	                set_demilitarized_zone = yes
-	            }
-	            DNZ = {
-	                transfer_state = 85
 	            }
 
 	            # Treaty demilitarization of the western German states.
@@ -265,7 +271,10 @@ ww1_postwar_settlement_category = {
 	                set_country_flag = INT_depression_hit
 	                add_ideas = INT_GER_great_depression
 	            }
-	            hidden_effect = { news_event = { id = endsieg_news.20 hours = 8 } }
+	            hidden_effect = {
+	                    news_event = { id = endsieg_news.20 hours = 8 }
+	                    WW1_entente_open_german_partition = yes
+	                }
 	        }
 		}
 	}

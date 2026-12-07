@@ -30,7 +30,7 @@ UNIT_SCOPES = {
     'infantry', 'cavalry', 'mountaineers',
 }
 FINALIZER = 'endsieg_interwar_finalize_unit_offsets'
-RECEIPT = 'endsieg_interwar_support_offsets_initialized_v1'
+RECEIPT = 'endsieg_interwar_support_offsets_initialized_v2'
 
 
 def child(nodes, key):
@@ -236,6 +236,30 @@ def main():
     country = Country(effects)
     country.run(monthly.children)
     check(RECEIPT in country.flags and country.finalizer_calls == 1, 'new country monthly receipt')
+
+    entrenchment = ('engineer', 'entrenchment')
+    early_engineers = FAMILIES['tech_engineers5'][1]
+    for ident in early_engineers + ['tech_engineers6', 'tech_engineers7', 'tech_engineers8',
+                                    'tech_engineers_a', 'tech_engineers_b', 'tech_engineers_c']:
+        check(tech_modifiers[ident][entrenchment] == Decimal('0.50'), ident + ' entrenchment scale')
+
+    for retain_early_research in (True, False):
+        old = Country(effects)
+        old.flags.add('endsieg_interwar_support_offsets_initialized_v1')
+        old.owned = {'tech_engineers7'}
+        for ident in early_engineers:
+            old.flags.add('endsieg_interwar_offset_' + ident)
+            for key, value in tech_modifiers[ident].items():
+                old.bonuses[key] -= 4 if key == entrenchment else value
+        if retain_early_research:
+            old.owned.update(early_engineers)
+        fresh = Country(effects)
+        fresh.owned = old.owned.copy()
+        fresh.reconcile()
+        old.run(monthly.children)
+        check(nonzero(old.bonuses) == nonzero(fresh.bonuses), 'legacy engineer offsets match fresh history')
+        old.reconcile()
+        check(nonzero(old.bonuses) == nonzero(fresh.bonuses), 'legacy engineer repair runs once')
 
     report = {'passed': not failures, 'checks': checks, 'failures': failures}
     if args.report:

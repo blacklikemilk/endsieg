@@ -1,3 +1,35 @@
+# Morocco gives the German squadron access before the deployment mission opens.
+WW1_agadir_open_moroccan_ports = {
+	if = {
+		limit = {
+			country_exists = MOR
+			MOR = {
+				has_capitulated = no
+				NOT = { has_war_with = GER }
+				NOT = { has_country_flag = WW1_agadir_german_docking_rights }
+			}
+		}
+		MOR = {
+			diplomatic_relation = { country = GER relation = docking_rights active = yes }
+			set_country_flag = WW1_agadir_german_docking_rights
+		}
+	}
+}
+
+WW1_agadir_close_crisis = {
+	clr_global_flag = GE1_agadir_crisis_pending
+	if = {
+		limit = { MOR = { has_country_flag = WW1_agadir_german_docking_rights } }
+		MOR = {
+			if = {
+				limit = { exists = yes country_exists = GER }
+				diplomatic_relation = { country = GER relation = docking_rights active = no }
+			}
+			clr_country_flag = WW1_agadir_german_docking_rights
+		}
+	}
+}
+
 WW1_agadir_record_deployment = {
 	clr_country_flag = WW1_agadir_expedition_ordered
 	set_global_flag = agadir_crisis
@@ -40,6 +72,11 @@ WW1_agadir_present_demands = {
 # Country scope: Germany. Keep the warning and signature on their historical
 # dates if the earlier stages finish in time.
 WW1_agadir_advance_negotiations = {
+	# Also cover saves loaded while the crisis is already under way.
+	if = {
+		limit = { WW1_agadir_pending = yes }
+		WW1_agadir_open_moroccan_ports = yes
+	}
 	if = {
 		limit = {
 			WW1_agadir_pending = yes
@@ -67,7 +104,7 @@ WW1_agadir_advance_negotiations = {
 			has_global_flag = GE1_agadir_crisis_pending
 			NOT = { WW1_agadir_can_negotiate = yes }
 		}
-		clr_global_flag = GE1_agadir_crisis_pending
+		WW1_agadir_close_crisis = yes
 		clr_global_flag = WW1_agadir_ultimatum_pending
 		clr_global_flag = WW1_agadir_final_reply_pending
 		set_global_flag = GE1_agadir_settlement_resolved

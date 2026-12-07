@@ -1,0 +1,69 @@
+INT_review_great_war_field_army = {
+	if = {
+		limit = {
+			NOT = { has_country_flag = INT_ww1_field_army_reviewed }
+			NOT = { has_country_flag = INT_ww1_field_army_notice_open }
+			has_war = no
+			has_capitulated = no
+			INT_was_great_war_belligerent = yes
+			INT_great_war_field_armies_at_peace = yes
+			INT_ww1_army_loans_settled = yes
+		}
+		if = {
+			limit = { INT_ww1_can_release_field_army = yes }
+			set_country_flag = INT_ww1_field_army_notice_open
+			country_event = { id = int_army_release.1 }
+		}
+		else_if = {
+			# A small postwar army should not get a release order years later as it rearms.
+			limit = { num_divisions < 32 }
+			set_country_flag = INT_ww1_field_army_reviewed
+		}
+	}
+}
+
+# Division scope. Check the balance inside the loop, after earlier divisions
+# have been processed. A positive fractional balance calls up one final unit.
+INT_muster_division_for_release = {
+	if = {
+		limit = { check_variable = { INT_release_quota > 0 } }
+		change_division_template = { division_template = "INT_ww1_release_depot" }
+		subtract_from_temp_variable = { INT_release_quota = 1 }
+	}
+}
+
+# Country scope. Use a distinct muster template so the engine's disband effect
+# refunds the selected divisions without touching their original templates.
+INT_release_great_war_divisions = {
+	clr_country_flag = INT_ww1_field_army_notice_open
+	if = {
+		limit = {
+			INT_ww1_can_release_field_army = yes
+			INT_great_war_field_armies_at_peace = yes
+			NOT = { has_country_flag = INT_ww1_field_army_reviewed }
+		}
+		set_country_flag = INT_ww1_field_army_reviewed
+		set_temp_variable = { INT_release_quota = num_divisions }
+		multiply_temp_variable = { INT_release_quota = 0.8 }
+		# The depot belongs to the first group. Later passes cannot select
+		# a division that has already reported for discharge.
+		division_template = {
+			name = "INT_ww1_release_depot"
+			priority = 0
+			regiments = { infantry = { x = 0 y = 0 } }
+		}
+		every_country_division = {
+			limit = { INT_ww1_line_infantry = yes is_unit_template_reserves = yes }
+			INT_muster_division_for_release = yes
+		}
+		every_country_division = {
+			limit = { INT_ww1_line_infantry = yes is_unit_template_reserves = no }
+			INT_muster_division_for_release = yes
+		}
+		every_country_division = {
+			limit = { INT_ww1_line_infantry = no }
+			INT_muster_division_for_release = yes
+		}
+		delete_unit_template_and_units = { division_template = "INT_ww1_release_depot" disband = yes }
+	}
+}

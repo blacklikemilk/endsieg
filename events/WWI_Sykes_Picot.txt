@@ -1,0 +1,110 @@
+add_namespace = ww1_sykes_picot
+
+# The May notes were secret. Only the British player receives the wartime dispatch.
+country_event = {
+	id = ww1_sykes_picot.1
+	title = ww1_sykes_picot.1.t
+	desc = ww1_sykes_picot.1.d
+	picture = GFX_report_event_generic_sign_treaty2
+	fire_only_once = yes
+	trigger = {
+		tag = ENG
+		WWI_levant_campaign = yes
+		NOT = { date < 1916.5.16 }
+		NOT = { has_global_flag = armistice_of_mudros }
+		has_war_with = TUR
+		is_in_faction_with = FRA
+		FRA = { has_war_with = TUR }
+		RIE = { is_in_faction_with = ENG has_war_with = TUR }
+	}
+	mean_time_to_happen = { days = 1 }
+	immediate = { set_global_flag = WWI_sykes_picot_notes_exchanged }
+	option = { name = ww1_sykes_picot.1.a }
+}
+
+country_event = {
+	id = ww1_sykes_picot.2
+	title = ww1_sykes_picot.2.t
+	desc = {
+		trigger = { has_global_flag = WWI_sykes_picot_notes_exchanged }
+		text = ww1_sykes_picot.2.d
+	}
+	desc = {
+		trigger = { NOT = { has_global_flag = WWI_sykes_picot_notes_exchanged } }
+		text = ww1_sykes_picot.2.d_alt
+	}
+	picture = GFX_report_event_generic_sign_treaty2
+	fire_only_once = yes
+	trigger = { WW1_is_entente_russian_victor = yes WWI_sykes_picot_conference_available = yes }
+	mean_time_to_happen = { days = 3 }
+	option = {
+		name = ww1_sykes_picot.2.a
+		ai_chance = { factor = 90 modifier = { factor = 0 has_government = communism } }
+		ENG = { country_event = { id = ww1_sykes_picot.3 days = 3 } }
+	}
+	option = {
+		name = ww1_sykes_picot.decline
+		ai_chance = { factor = 10 }
+		set_global_flag = WWI_sykes_picot_closed
+	}
+}
+
+country_event = {
+	id = ww1_sykes_picot.3
+	title = ww1_sykes_picot.3.t
+	desc = ww1_sykes_picot.3.d
+	picture = GFX_report_event_generic_sign_treaty2
+	is_triggered_only = yes
+	trigger = { tag = ENG WWI_sykes_picot_conference_available = yes }
+	option = {
+		name = ww1_sykes_picot.3.a
+		ai_chance = { factor = 95 }
+		FRA = { country_event = { id = ww1_sykes_picot.4 days = 3 } }
+	}
+	option = {
+		name = ww1_sykes_picot.decline
+		ai_chance = { factor = 5 }
+		set_global_flag = WWI_sykes_picot_closed
+		FROM = { country_event = { id = ww1_sykes_picot.6 hours = 1 } }
+	}
+}
+
+country_event = {
+	id = ww1_sykes_picot.4
+	title = ww1_sykes_picot.4.t
+	desc = ww1_sykes_picot.4.d
+	picture = GFX_report_event_generic_sign_treaty2
+	is_triggered_only = yes
+	trigger = { tag = FRA WWI_sykes_picot_conference_available = yes }
+	option = {
+		name = ww1_sykes_picot.4.a
+		ai_chance = { factor = 95 }
+		WWI_enact_sykes_picot = yes
+	}
+	option = {
+		name = ww1_sykes_picot.decline
+		ai_chance = { factor = 5 }
+		set_global_flag = WWI_sykes_picot_closed
+		ENG = { country_event = { id = ww1_sykes_picot.6 hours = 1 } }
+		every_country = { limit = { WW1_is_entente_russian_victor = yes } country_event = { id = ww1_sykes_picot.6 hours = 1 } }
+	}
+}
+
+news_event = {
+	id = ww1_sykes_picot.5
+	title = ww1_sykes_picot.5.t
+	desc = ww1_sykes_picot.5.d
+	picture = GFX_news_event_versaille
+	is_triggered_only = yes
+	major = yes
+	option = { name = ww1_sykes_picot.5.a }
+}
+
+country_event = {
+	id = ww1_sykes_picot.6
+	title = ww1_sykes_picot.6.t
+	desc = ww1_sykes_picot.6.d
+	picture = GFX_report_event_generic_sign_treaty2
+	is_triggered_only = yes
+	option = { name = ww1_sykes_picot.6.a }
+}

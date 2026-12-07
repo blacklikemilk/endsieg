@@ -1,0 +1,735 @@
+# Turkish scope. Recall the occupation missions, including mixed province garrisons.
+WW1_end_mainland_occupation = {
+	if = {
+		limit = {
+			has_country_flag = INT_TUR_war_of_independence
+			has_war_with = GRE
+		}
+		white_peace = GRE
+	}
+	if = {
+		limit = {
+			NOT = { has_war_with = GRE }
+			OR = { has_country_flag = INT_TUR_smyrna_occupied has_country_flag = INT_TUR_sevres_imposed }
+		}
+		GRE = {
+			every_owned_state = {
+				limit = {
+					OR = { state = 339 state = 340 AND = { state = 1036 TUR = { has_country_flag = INT_TUR_sevres_imposed } } }
+					OR = { is_fully_controlled_by = GRE is_fully_controlled_by = TUR }
+				}
+				transfer_state_to = TUR
+			}
+			remove_ideas = INT_GRE_anatolian_overstretch
+		}
+		clr_country_flag = INT_TUR_smyrna_occupied
+		clr_country_flag = INT_TUR_war_of_independence
+		remove_ideas = INT_TUR_sevres_pressure
+	}
+	if = {
+		limit = { NOT = { has_war_with = ENG } }
+		797 = { WWI_return_occupation_district_ENG = yes }
+		if = { limit = { has_country_flag = WWI_mudros_british_participant 797 = { is_owned_by = ENG WWI_occupation_district_available_ENG = yes } } transfer_state = 797 }
+		if = { limit = { owns_state = 797 ENG = { controls_province = 9833 } } set_province_controller = 9833 }
+		if = { limit = { owns_state = 341 ENG = { controls_province = 849 } } set_province_controller = 849 }
+		if = { limit = { owns_state = 340 ENG = { controls_province = 6864 } } set_province_controller = 6864 }
+		if = { limit = { owns_state = 799 ENG = { controls_province = 12029 } } set_province_controller = 12029 }
+		clr_country_flag = WWI_constantinople_allied_garrison
+	}
+	if = {
+		limit = { NOT = { has_war_with = ITA } }
+		342 = { WWI_return_occupation_district_ITA = yes }
+		if = { limit = { has_country_flag = WWI_mudros_italian_participant 342 = { is_owned_by = ITA WWI_occupation_district_available_ITA = yes } } transfer_state = 342 }
+		if = { limit = { owns_state = 342 ITA = { controls_province = 1005 } } set_province_controller = 1005 }
+		clr_country_flag = WWI_italian_antalya_landing
+	}
+	if = {
+		limit = { NOT = { has_war_with = FRA } }
+		if = {
+			limit = { NOT = { has_war_with = ENG } 344 = { is_owned_by = FRA has_state_flag = WWI_anatolian_occupation_district } }
+			if = { limit = { ENG = { controls_province = 6813 } } set_province_controller = 6813 }
+			if = { limit = { ENG = { controls_province = 9893 } } set_province_controller = 9893 }
+		}
+		344 = { WWI_return_occupation_district_FRA = yes }
+		if = { limit = { has_country_flag = WWI_mudros_french_participant 344 = { is_owned_by = FRA WWI_occupation_district_available_FRA = yes } } transfer_state = 344 }
+		345 = { WWI_return_occupation_district_FRA = yes }
+		if = { limit = { has_country_flag = WWI_mudros_french_participant 345 = { is_owned_by = FRA WWI_occupation_district_available_FRA = yes } } transfer_state = 345 }
+		if = { limit = { has_country_flag = WWI_mudros_french_participant 799 = { is_owned_by = FRA is_fully_controlled_by = FRA } } transfer_state = 799 }
+		WWI_evacuate_cilician_garrisons = yes
+	}
+	# Restore full control where the armistice left isolated port detachments.
+	if = {
+		limit = { has_war = no }
+		every_owned_state = {
+			limit = {
+				OR = {
+					state = 49 state = 339 state = 340 state = 341 state = 342 state = 343 state = 344
+					state = 345 state = 346 state = 347 state = 348 state = 349 state = 350 state = 352
+					state = 353 state = 354 state = 355 state = 356 state = 797 state = 799 state = 1036
+				}
+				NOT = { is_fully_controlled_by = TUR }
+			}
+			set_state_controller_to = TUR
+		}
+	}
+}
+
+WW1_colonial_raise_brigade = {
+	INT_eastern_prepare_brigade_template = yes
+	capital_scope = {
+		if = {
+			# Do not ask create_unit to find a legal location when the capital
+			# is still occupied; this was the source of pBestLocation errors.
+			limit = { is_controlled_by = PREV }
+			create_unit = {
+				division = "division_template = \"Postwar Volunteer Brigade\" start_experience_factor = 0.15 start_equipment_factor = 0.75"
+				owner = PREV
+				count = 1
+				allow_spawning_on_enemy_provs = no
+			}
+		}
+	}
+}
+
+WW1_senussi_reinforce_march = {
+	if = {
+		limit = {
+			tag = SES
+			has_country_flag = WW1_senussi_western_march
+			NOT = { has_country_flag = WW1_senussi_columns_mustered }
+		}
+		# A restored Order may possess only impassable Kufra. The revolt begins
+		# in the Cyrenaican interior if it is still under Italian administration.
+		if = {
+			limit = {
+				NOT = { any_controlled_state = { WW1_senussi_libyan_district = yes WW1_colonial_inaccessible_district = no } }
+				663 = { is_owned_by = ITA is_fully_controlled_by = ITA }
+			}
+			663 = { transfer_state_to = SES }
+		}
+		INT_eastern_prepare_brigade_template = yes
+		random_controlled_state = {
+			limit = { WW1_senussi_libyan_district = yes WW1_colonial_inaccessible_district = no }
+			if = {
+				limit = { SES = { num_divisions < 4 } }
+				create_unit = {
+					division = "division_template = \"Postwar Volunteer Brigade\" start_experience_factor = 0.30 start_equipment_factor = 1"
+					owner = SES count = 3 allow_spawning_on_enemy_provs = no
+				}
+			}
+			create_unit = {
+				division = "division_template = \"Postwar Volunteer Brigade\" start_experience_factor = 0.30 start_equipment_factor = 1"
+				owner = SES count = 4 allow_spawning_on_enemy_provs = no
+			}
+			SES = {
+				add_manpower = 3500
+				add_equipment_to_stockpile = { type = early_infantry_equipment_2 amount = 1500 producer = SES }
+				add_equipment_to_stockpile = { type = rations_1 amount = 3000 producer = SES }
+				set_country_flag = WW1_senussi_columns_mustered
+				set_country_flag = WW1_senussi_march_reinforced
+			}
+		}
+	}
+}
+
+WW1_colonial_raise_volunteers = {
+	INT_eastern_prepare_brigade_template = yes
+	capital_scope = {
+		if = {
+			limit = { is_controlled_by = PREV }
+			create_unit = {
+				division = "division_template = \"Postwar Volunteer Brigade\" start_experience_factor = 0.15 start_equipment_factor = 0"
+				owner = PREV
+				count = 1
+				allow_spawning_on_enemy_provs = no
+			}
+		}
+	}
+}
+
+WW1_colonial_check_armistice = {
+	if = {
+		limit = {
+			has_war_with = event_target:ww1_colonial_empire
+			any_controlled_state = { WW1_colonial_armistice_district = yes WW1_colonial_inaccessible_district = no }
+			NOT = {
+				any_state = {
+					WW1_colonial_armistice_district = yes
+					WW1_colonial_inaccessible_district = no
+					WW1_colonial_district_still_contested = yes
+				}
+			}
+		}
+		# End the revolt against co-belligerents before the principal enemy.
+		every_enemy_country = {
+			limit = {
+				NOT = { tag = event_target:ww1_colonial_empire }
+				WW1_colonial_imperial_belligerent = yes
+			}
+			event_target:ww1_colonial_rebel = { white_peace = PREV }
+		}
+		white_peace = event_target:ww1_colonial_empire
+		if = {
+			limit = { NOT = { has_war_with = event_target:ww1_colonial_empire } }
+			every_state = {
+				limit = {
+					WW1_colonial_armistice_district = yes
+					OR = { is_owned_by = event_target:ww1_colonial_empire is_owned_by = event_target:ww1_colonial_rebel }
+				}
+				if = { limit = { is_owned_by = event_target:ww1_colonial_empire } transfer_state_to = event_target:ww1_colonial_rebel }
+				if = {
+					limit = {
+						WW1_colonial_inaccessible_district = yes
+						NOT = { is_fully_controlled_by = event_target:ww1_colonial_rebel }
+						OR = { is_controlled_by = event_target:ww1_colonial_empire is_controlled_by = event_target:ww1_colonial_rebel }
+					}
+					set_state_controller_to = event_target:ww1_colonial_rebel
+				}
+			}
+			clr_country_flag = WW1_colonial_independence_won
+			set_country_flag = WW1_colonial_independence_won
+			country_event = { id = ww1_colonial_crisis.30 }
+			news_event = { id = ww1_colonial_crisis.130 }
+			event_target:ww1_colonial_empire = { country_event = { id = ww1_colonial_crisis.31 } }
+			if = {
+				limit = { capital_scope = { is_on_continent = africa } OR = { event_target:ww1_colonial_empire = { tag = ENG } event_target:ww1_colonial_empire = { tag = FRA } } }
+				if = { limit = { NOT = { has_country_flag = WW1_colonial_won_against_entente } } set_country_flag = WW1_colonial_won_against_entente }
+				GER = { country_event = { id = ww1_colonial_crisis.32 } }
+			}
+		}
+	}
+}
+
+WW1_begin_colonial_crisis = {
+	if = {
+		limit = { has_global_flag = central_powers_victory NOT = { has_global_flag = WW1_colonial_calendar_initialized } }
+		set_global_flag = WW1_colonial_calendar_initialized
+		if = { limit = { NOT = { has_global_flag = WW1_colonial_crisis_started } } set_global_flag = WW1_colonial_crisis_started }
+		if = { limit = { has_global_flag = armistice_of_mudros country_exists = TUR } TUR = { WW1_end_mainland_occupation = yes } }
+		GER = { country_event = { id = ww1_senussi_liberation.1 days = 45 } }
+	}
+	ENG = {
+		if = {
+			limit = {
+				exists = yes
+				NOT = { has_country_flag = WW1_colonial_crisis_participant }
+				NOT = { is_in_faction_with = GER }
+				WW1_CP_british_terms_available = yes
+			}
+			set_country_flag = WW1_colonial_crisis_participant
+			if = { limit = { NOT = { has_idea = WW1_imperial_overstretch } } add_timed_idea = { idea = WW1_imperial_overstretch days = 730 } }
+			if = {
+				limit = { NOT = { has_country_flag = WW1_priority_suez } NOT = { has_country_flag = WW1_priority_stations } }
+				country_event = { id = ww1_colonial_crisis.1 days = 3 }
+			}
+		}
+	}
+	ITA = {
+		if = {
+			limit = {
+				WW1_senussi_colonial_opponent = yes
+				NOT = { has_country_flag = WW1_colonial_crisis_participant }
+			}
+			set_country_flag = WW1_colonial_crisis_participant
+			if = { limit = { NOT = { has_idea = WW1_imperial_overstretch } } add_timed_idea = { idea = WW1_imperial_overstretch days = 730 } }
+		}
+	}
+	FRA = {
+		if = {
+			limit = {
+				exists = yes
+				NOT = { has_country_flag = WW1_colonial_crisis_participant }
+				NOT = { is_in_faction_with = GER }
+				OR = { has_global_flag = WW1_CP_western_settlement_signed has_global_flag = WW1_french_armistice_signed }
+			}
+			set_country_flag = WW1_colonial_crisis_participant
+			if = { limit = { NOT = { has_idea = WW1_imperial_overstretch } } add_timed_idea = { idea = WW1_imperial_overstretch days = 730 } }
+			if = {
+				limit = { NOT = { has_country_flag = WW1_priority_mediterranean } NOT = { has_country_flag = WW1_priority_east } }
+				country_event = { id = ww1_colonial_crisis.2 days = 3 }
+			}
+		}
+	}
+	if = {
+		limit = {
+			NOT = { has_global_flag = WW1_colonial_crisis_announced }
+			OR = { ENG = { has_country_flag = WW1_colonial_crisis_participant } FRA = { has_country_flag = WW1_colonial_crisis_participant } }
+		}
+		set_global_flag = WW1_colonial_crisis_announced
+		GER = { news_event = { id = ww1_colonial_crisis.101 days = 15 } }
+	}
+}
+
+# Keep the expeditionary reinforcements local, including when a campaign is reloaded mid-war.
+WW1_reinforce_egyptian_ports = {
+	set_country_flag = WW1_egyptian_ports_reinforced
+	INT_eastern_prepare_brigade_template = yes
+	if = {
+		limit = { owns_state = 446 controls_province = 4073 }
+		446 = {
+			add_building_construction = { type = bunker level = 1 province = 4073 instant_build = yes }
+			create_unit = {
+				division = "division_template = \"Postwar Volunteer Brigade\" start_experience_factor = 0.35 start_equipment_factor = 1"
+				owner = ENG
+				prioritize_location = 4073
+				allow_spawning_on_enemy_provs = no
+			}
+		}
+	}
+	if = {
+		limit = { owns_state = 446 controls_province = 12049 }
+		446 = { add_building_construction = { type = bunker level = 1 province = 12049 instant_build = yes } }
+	}
+	if = {
+		limit = { owns_state = 447 controls_province = 4076 }
+		447 = {
+			create_unit = {
+				division = "division_template = \"Postwar Volunteer Brigade\" start_experience_factor = 0.35 start_equipment_factor = 1"
+				owner = ENG
+				prioritize_location = 4076
+				allow_spawning_on_enemy_provs = no
+			}
+		}
+	}
+}
+
+# Country scope. Only tags involved in the African colonial wars call this effect.
+WW1_colonial_postwar_diplomacy = {
+	if = {
+		limit = {
+			tag = SES
+			NOT = { has_country_flag = WW1_colonial_won_against_entente }
+			NOT = { has_country_flag = WW1_senussi_entente_victory_legacy }
+			OR = { has_country_flag = WW1_mittelafrika_intervention_window has_country_flag = WW1_mittelafrika_expedition_launched }
+		}
+		set_country_flag = WW1_senussi_entente_victory_legacy
+	}
+	if = {
+		limit = {
+			has_country_flag = WW1_colonial_independence_won
+			is_subject = no
+			has_capitulated = no
+			has_war = no
+		}
+		if = {
+			limit = {
+				tag = EGY
+				has_country_flag = { flag = WW1_colonial_independence_won days > 59 }
+				NOT = { has_country_flag = WW1_colonial_suez_invited }
+				WW1_suez_convention_available = yes
+			}
+			set_country_flag = WW1_colonial_suez_invited
+			country_event = { id = ww1_colonial_aftermath.1 }
+		}
+		if = {
+			limit = {
+				tag = SES
+				has_country_flag = { flag = WW1_colonial_independence_won days > 179 }
+				NOT = { has_country_flag = WW1_colonial_congress_held }
+				any_owned_state = { WW1_senussi_libyan_district = yes is_fully_controlled_by = SES }
+			}
+			set_country_flag = WW1_colonial_congress_held
+			country_event = { id = ww1_colonial_aftermath.10 }
+		}
+		if = {
+			limit = {
+				NOT = { has_country_flag = WW1_colonial_concession_offered }
+				WW1_african_concessions_available = yes
+				OR = {
+					AND = {
+						has_country_flag = { flag = WW1_colonial_won_against_entente days > 364 }
+						has_country_flag = { flag = WW1_colonial_won_against_entente days < 730 }
+					}
+					# In older saves a British or French victory already created the expedition window.
+					AND = {
+						NOT = { has_country_flag = WW1_colonial_won_against_entente }
+						has_country_flag = { flag = WW1_colonial_independence_won days > 364 }
+						has_country_flag = { flag = WW1_colonial_independence_won days < 730 }
+					}
+				}
+			}
+			set_country_flag = WW1_colonial_concession_offered
+			country_event = { id = ww1_colonial_aftermath.20 }
+		}
+	}
+}
+
+WW1_colonial_check_ENG = {
+	if = {
+		limit = { has_country_flag = WW1_colonial_fighting_ENG }
+		if = {
+			limit = { has_war_with = ENG }
+			save_event_target_as = ww1_colonial_rebel
+			ENG = { save_event_target_as = ww1_colonial_empire }
+			WW1_colonial_recover_legacy_front = yes
+			WW1_colonial_check_armistice = yes
+		}
+		if = { limit = { NOT = { has_war_with = ENG } } clr_country_flag = WW1_colonial_fighting_ENG }
+	}
+}
+
+WW1_colonial_check_FRA = {
+	if = {
+		limit = { has_country_flag = WW1_colonial_fighting_FRA }
+		if = {
+			limit = { has_war_with = FRA }
+			save_event_target_as = ww1_colonial_rebel
+			FRA = { save_event_target_as = ww1_colonial_empire }
+			WW1_colonial_recover_legacy_front = yes
+			WW1_colonial_check_armistice = yes
+		}
+		if = { limit = { NOT = { has_war_with = FRA } } clr_country_flag = WW1_colonial_fighting_FRA }
+	}
+}
+
+WW1_colonial_check_ITA = {
+	if = {
+		limit = { has_country_flag = WW1_colonial_fighting_ITA }
+		if = {
+			limit = { has_war_with = ITA }
+			save_event_target_as = ww1_colonial_rebel
+			ITA = { save_event_target_as = ww1_colonial_empire }
+			WW1_colonial_recover_legacy_front = yes
+			WW1_colonial_check_armistice = yes
+		}
+		if = { limit = { NOT = { has_war_with = ITA } } clr_country_flag = WW1_colonial_fighting_ITA }
+	}
+}
+
+WW1_colonial_schedule_ENG = {
+	if = {
+		limit = {
+			has_global_flag = { flag = WW1_colonial_crisis_started days > 134 }
+			NOT = { has_country_flag = WW1_colonial_uprising_IRQ }
+			WW1_colonial_can_rise_IRQ = yes
+		}
+		set_country_flag = WW1_colonial_uprising_IRQ
+		country_event = { id = ww1_colonial_crisis.10 }
+	}
+	else_if = {
+		limit = {
+			has_global_flag = { flag = WW1_colonial_crisis_started days > 284 }
+			NOT = { has_country_flag = WW1_colonial_uprising_EGY }
+			WW1_colonial_can_rise_EGY = yes
+		}
+		set_country_flag = WW1_colonial_uprising_EGY
+		country_event = { id = ww1_colonial_crisis.24 }
+	}
+	else_if = {
+		limit = {
+			has_global_flag = { flag = WW1_colonial_crisis_started days > 359 }
+			NOT = { has_country_flag = WW1_colonial_uprising_NGA }
+			WW1_colonial_can_rise_NGA = yes
+		}
+		set_country_flag = WW1_colonial_uprising_NGA
+		country_event = { id = ww1_colonial_crisis.16 }
+	}
+	else_if = {
+		limit = {
+			has_global_flag = { flag = WW1_colonial_crisis_started days > 434 }
+			NOT = { has_country_flag = WW1_colonial_uprising_PAL }
+			WW1_colonial_can_rise_PAL = yes
+		}
+		set_country_flag = WW1_colonial_uprising_PAL
+		country_event = { id = ww1_colonial_crisis.12 }
+	}
+	else_if = {
+		limit = {
+			has_global_flag = { flag = WW1_colonial_crisis_started days > 619 }
+			NOT = { has_country_flag = WW1_colonial_uprising_KEN }
+			WW1_colonial_can_rise_KEN = yes
+		}
+		set_country_flag = WW1_colonial_uprising_KEN
+		country_event = { id = ww1_colonial_crisis.14 }
+	}
+	else_if = {
+		limit = {
+			has_global_flag = { flag = WW1_colonial_crisis_started days > 809 }
+			NOT = { has_country_flag = WW1_colonial_uprising_SRL }
+			WW1_colonial_can_rise_SRL = yes
+		}
+		set_country_flag = WW1_colonial_uprising_SRL
+		country_event = { id = ww1_colonial_crisis.18 }
+	}
+	else_if = {
+		limit = {
+			has_global_flag = { flag = WW1_colonial_crisis_started days > 959 }
+			NOT = { has_country_flag = WW1_colonial_uprising_JAM }
+			WW1_colonial_can_rise_JAM = yes
+		}
+		set_country_flag = WW1_colonial_uprising_JAM
+		country_event = { id = ww1_colonial_crisis.20 }
+	}
+	else_if = {
+		limit = {
+			has_global_flag = { flag = WW1_colonial_crisis_started days > 1109 }
+			NOT = { has_country_flag = WW1_colonial_uprising_SUD }
+			WW1_colonial_can_rise_SUD = yes
+		}
+		set_country_flag = WW1_colonial_uprising_SUD
+		country_event = { id = ww1_colonial_crisis.22 }
+	}
+}
+
+WW1_colonial_schedule_FRA = {
+	if = {
+		limit = {
+			has_global_flag = { flag = WW1_colonial_crisis_started days > 209 }
+			NOT = { has_country_flag = WW1_colonial_uprising_LEB }
+			WW1_colonial_can_rise_LEB = yes
+		}
+		set_country_flag = WW1_colonial_uprising_LEB
+		country_event = { id = ww1_colonial_crisis.11 }
+	}
+	else_if = {
+		limit = {
+			has_global_flag = { flag = WW1_colonial_crisis_started days > 479 }
+			NOT = { has_country_flag = WW1_colonial_uprising_MLI }
+			WW1_colonial_can_rise_MLI = yes
+		}
+		set_country_flag = WW1_colonial_uprising_MLI
+		country_event = { id = ww1_colonial_crisis.17 }
+	}
+	else_if = {
+		limit = {
+			has_global_flag = { flag = WW1_colonial_crisis_started days > 549 }
+			NOT = { has_country_flag = WW1_colonial_uprising_SYR }
+			WW1_colonial_can_rise_SYR = yes
+		}
+		set_country_flag = WW1_colonial_uprising_SYR
+		country_event = { id = ww1_colonial_crisis.13 }
+	}
+	else_if = {
+		limit = {
+			has_global_flag = { flag = WW1_colonial_crisis_started days > 694 }
+			NOT = { has_country_flag = WW1_colonial_uprising_TUN }
+			WW1_colonial_can_rise_TUN = yes
+		}
+		set_country_flag = WW1_colonial_uprising_TUN
+		country_event = { id = ww1_colonial_crisis.15 }
+	}
+	else_if = {
+		limit = {
+			has_global_flag = { flag = WW1_colonial_crisis_started days > 884 }
+			NOT = { has_country_flag = WW1_colonial_uprising_CAM }
+			WW1_colonial_can_rise_CAM = yes
+		}
+		set_country_flag = WW1_colonial_uprising_CAM
+		country_event = { id = ww1_colonial_crisis.19 }
+	}
+	else_if = {
+		limit = {
+			has_global_flag = { flag = WW1_colonial_crisis_started days > 1034 }
+			NOT = { has_country_flag = WW1_colonial_uprising_MAD }
+			WW1_colonial_can_rise_MAD = yes
+		}
+		set_country_flag = WW1_colonial_uprising_MAD
+		country_event = { id = ww1_colonial_crisis.21 }
+	}
+	else_if = {
+		limit = {
+			has_global_flag = { flag = WW1_colonial_crisis_started days > 1184 }
+			NOT = { has_country_flag = WW1_colonial_uprising_SEN }
+			WW1_colonial_can_rise_SEN = yes
+		}
+		set_country_flag = WW1_colonial_uprising_SEN
+		country_event = { id = ww1_colonial_crisis.23 }
+	}
+}
+
+WW1_colonial_mark_IRQ_districts = {
+	every_state = {
+		limit = {
+			OR = { state = 291 is_core_of = IRQ }
+			OR = { is_owned_by = IRQ is_owned_by = ENG }
+		}
+		set_state_flag = WW1_colonial_front_IRQ_ENG
+	}
+}
+
+WW1_colonial_mark_LEB_districts = {
+	every_state = {
+		limit = {
+			OR = { state = 553 is_core_of = LEB }
+			OR = { is_owned_by = LEB is_owned_by = FRA }
+		}
+		set_state_flag = WW1_colonial_front_LEB_FRA
+	}
+}
+
+WW1_colonial_mark_PAL_districts = {
+	every_state = {
+		limit = {
+			OR = { state = 988 is_core_of = PAL }
+			OR = { is_owned_by = PAL is_owned_by = ENG }
+		}
+		set_state_flag = WW1_colonial_front_PAL_ENG
+	}
+}
+
+WW1_colonial_mark_SYR_districts = {
+	every_state = {
+		limit = {
+			OR = { state = 554 is_core_of = SYR }
+			OR = { is_owned_by = SYR is_owned_by = FRA }
+		}
+		set_state_flag = WW1_colonial_front_SYR_FRA
+	}
+}
+
+WW1_colonial_mark_KEN_districts = {
+	every_state = {
+		limit = {
+			OR = { state = 547 is_core_of = KEN }
+			OR = { is_owned_by = KEN is_owned_by = ENG }
+		}
+		set_state_flag = WW1_colonial_front_KEN_ENG
+	}
+}
+
+WW1_colonial_mark_TUN_districts = {
+	every_state = {
+		limit = {
+			OR = { state = 665 is_core_of = TUN }
+			OR = { is_owned_by = TUN is_owned_by = FRA }
+		}
+		set_state_flag = WW1_colonial_front_TUN_FRA
+	}
+}
+
+WW1_colonial_mark_NGA_districts = {
+	every_state = {
+		limit = {
+			OR = { state = 900 is_core_of = NGA }
+			OR = { is_owned_by = NGA is_owned_by = ENG }
+		}
+		set_state_flag = WW1_colonial_front_NGA_ENG
+	}
+}
+
+WW1_colonial_mark_MLI_districts = {
+	every_state = {
+		limit = {
+			OR = { state = 899 is_core_of = MLI }
+			OR = { is_owned_by = MLI is_owned_by = FRA }
+		}
+		set_state_flag = WW1_colonial_front_MLI_FRA
+	}
+}
+
+WW1_colonial_mark_SRL_districts = {
+	every_state = {
+		limit = {
+			OR = { state = 422 is_core_of = SRL }
+			OR = { is_owned_by = SRL is_owned_by = ENG }
+		}
+		set_state_flag = WW1_colonial_front_SRL_ENG
+	}
+}
+
+WW1_colonial_mark_CAM_districts = {
+	every_state = {
+		limit = {
+			OR = { state = 1067 is_core_of = CAM }
+			OR = { is_owned_by = CAM is_owned_by = FRA }
+		}
+		set_state_flag = WW1_colonial_front_CAM_FRA
+	}
+}
+
+WW1_colonial_mark_JAM_districts = {
+	every_state = {
+		limit = {
+			OR = { state = 689 is_core_of = JAM }
+			OR = { is_owned_by = JAM is_owned_by = ENG }
+		}
+		set_state_flag = WW1_colonial_front_JAM_ENG
+	}
+}
+
+WW1_colonial_mark_MAD_districts = {
+	every_state = {
+		limit = {
+			OR = { state = 543 is_core_of = MAD }
+			OR = { is_owned_by = MAD is_owned_by = FRA }
+		}
+		set_state_flag = WW1_colonial_front_MAD_FRA
+	}
+}
+
+WW1_colonial_mark_SUD_districts = {
+	every_state = {
+		limit = {
+			OR = { state = 551 is_core_of = SUD }
+			OR = { is_owned_by = SUD is_owned_by = ENG }
+		}
+		set_state_flag = WW1_colonial_front_SUD_ENG
+	}
+}
+
+WW1_colonial_mark_SEN_districts = {
+	every_state = {
+		limit = {
+			OR = { state = 272 is_core_of = SEN }
+			OR = { is_owned_by = SEN is_owned_by = FRA }
+		}
+		set_state_flag = WW1_colonial_front_SEN_FRA
+	}
+}
+
+WW1_colonial_mark_EGY_districts = {
+	every_state = {
+		limit = {
+			OR = { state = 907 is_core_of = EGY }
+			OR = { is_owned_by = EGY is_owned_by = ENG }
+		}
+		set_state_flag = WW1_colonial_front_EGY_ENG
+	}
+}
+
+# Restore fronts in saves where the old launch effect stopped before raising troops.
+WW1_colonial_recover_legacy_front = {
+	if = {
+		limit = {
+			tag = SES
+			has_country_flag = WW1_senussi_western_march
+			NOT = { has_country_flag = WW1_colonial_front_checked }
+		}
+		if = {
+			limit = { NOT = { any_state = { has_state_flag = WW1_colonial_front_SES_ITA } } }
+			every_state = {
+				limit = { WW1_senussi_libyan_district = yes OR = { is_owned_by = ITA is_owned_by = SES } }
+				set_state_flag = WW1_colonial_front_SES_ITA
+			}
+		}
+		set_country_flag = WW1_colonial_front_checked
+	}
+	if = {
+		limit = {
+			NOT = { tag = SES }
+			NOT = { has_country_flag = WW1_colonial_front_checked }
+		}
+		set_country_flag = WW1_colonial_front_checked
+		set_country_flag = WW1_colonial_front_recorded
+		if = { limit = { tag = IRQ NOT = { any_state = { has_state_flag = WW1_colonial_front_IRQ_ENG } } } WW1_colonial_mark_IRQ_districts = yes }
+		else_if = { limit = { tag = LEB NOT = { any_state = { has_state_flag = WW1_colonial_front_LEB_FRA } } } WW1_colonial_mark_LEB_districts = yes }
+		else_if = { limit = { tag = PAL NOT = { any_state = { has_state_flag = WW1_colonial_front_PAL_ENG } } } WW1_colonial_mark_PAL_districts = yes }
+		else_if = { limit = { tag = SYR NOT = { any_state = { has_state_flag = WW1_colonial_front_SYR_FRA } } } WW1_colonial_mark_SYR_districts = yes }
+		else_if = { limit = { tag = KEN NOT = { any_state = { has_state_flag = WW1_colonial_front_KEN_ENG } } } WW1_colonial_mark_KEN_districts = yes }
+		else_if = { limit = { tag = TUN NOT = { any_state = { has_state_flag = WW1_colonial_front_TUN_FRA } } } WW1_colonial_mark_TUN_districts = yes }
+		else_if = { limit = { tag = NGA NOT = { any_state = { has_state_flag = WW1_colonial_front_NGA_ENG } } } WW1_colonial_mark_NGA_districts = yes }
+		else_if = { limit = { tag = MLI NOT = { any_state = { has_state_flag = WW1_colonial_front_MLI_FRA } } } WW1_colonial_mark_MLI_districts = yes }
+		else_if = { limit = { tag = SRL NOT = { any_state = { has_state_flag = WW1_colonial_front_SRL_ENG } } } WW1_colonial_mark_SRL_districts = yes }
+		else_if = { limit = { tag = CAM NOT = { any_state = { has_state_flag = WW1_colonial_front_CAM_FRA } } } WW1_colonial_mark_CAM_districts = yes }
+		else_if = { limit = { tag = JAM NOT = { any_state = { has_state_flag = WW1_colonial_front_JAM_ENG } } } WW1_colonial_mark_JAM_districts = yes }
+		else_if = { limit = { tag = MAD NOT = { any_state = { has_state_flag = WW1_colonial_front_MAD_FRA } } } WW1_colonial_mark_MAD_districts = yes }
+		else_if = { limit = { tag = SUD NOT = { any_state = { has_state_flag = WW1_colonial_front_SUD_ENG } } } WW1_colonial_mark_SUD_districts = yes }
+		else_if = { limit = { tag = SEN NOT = { any_state = { has_state_flag = WW1_colonial_front_SEN_FRA } } } WW1_colonial_mark_SEN_districts = yes }
+		else_if = { limit = { tag = EGY NOT = { any_state = { has_state_flag = WW1_colonial_front_EGY_ENG } } } WW1_colonial_mark_EGY_districts = yes }
+		if = {
+			limit = { num_divisions < 1 has_capitulated = no capital_scope = { is_controlled_by = PREV } }
+			WW1_colonial_raise_brigade = yes
+			WW1_colonial_raise_brigade = yes
+		}
+	}
+}

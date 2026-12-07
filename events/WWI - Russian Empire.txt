@@ -682,6 +682,18 @@ news_event = { hours = 6 id = endsieg_news.221 }
 	}
 }
 
+# Separate peace leaves the non-Bolshevik government in office.
+news_event = {
+	id = ww1_russia.261
+	title = ww1_russia.261.t
+	desc = ww1_russia.261.d
+	picture = GFX_news_event_february_revolution
+	major = yes
+	is_triggered_only = yes
+	fire_only_once = yes
+	option = { name = ww1_russia.261.a }
+}
+
 # The October Revolution
 country_event = {
 	id = ww1_russia.34
@@ -1229,13 +1241,15 @@ country_event = {
 
 	option = {
 		name = ww1_russia.43.a
+		trigger = { OR = { NOT = { has_country_flag = RUS_ww1_brest_advance_authorized } GER = { WW1_eastern_full_advance = yes } } }
 		ai_chance = { factor = 100 }
 		if = {
 			limit = { NOT = { has_country_flag = RUS_ww1_brest_limited_offer } }
 			custom_effect_tooltip = WW1_historical_option_tt
 		}
 		if = {
-			limit = { RUS_ww1_brest_ready = yes has_country_flag = RUS_ww1_brest_offer_received }
+			limit = { RUS_ww1_brest_ready = yes has_country_flag = RUS_ww1_brest_offer_received OR = { NOT = { has_country_flag = RUS_ww1_brest_advance_authorized } GER = { WW1_eastern_full_advance = yes } } }
+			if = { limit = { WW1_eastern_manual_reply_due = yes } set_country_flag = WW1_eastern_manual_signature WW1_eastern_close_conference = yes }
 			clr_country_flag = RUS_ww1_brest_advance_authorized
 
             # Record the pre-treaty status: do not impose new governments on
@@ -1374,7 +1388,10 @@ country_event = {
 			if = {
 				limit = { has_country_flag = RUS_ww1_brest_create_finnish_pair RUS_ww1_uses_historical_finnish_timeline = no }
 				RUS_ww1_establish_finland = yes
-				RUS_ww1_start_finnish_civil_war = yes
+				if = {
+					limit = { has_global_flag = october_revolution }
+					RUS_ww1_start_finnish_civil_war = yes
+				}
 			}
 
 			# The Transcaucasian Republic uses the Endsieg tag TRC. TRA is the
@@ -1563,26 +1580,63 @@ country_event = {
 		clr_country_flag = RUS_ww1_brest_queued
 		clr_country_flag = RUS_ww1_brest_offer_received
 		clr_country_flag = RUS_ww1_brest_limited_offer
-		news_event = { hours = 6 id = endsieg_news.225 }
+		if = {
+			limit = { has_country_flag = WW1_eastern_manual_signature }
+			clr_country_flag = WW1_eastern_manual_signature
+			news_event = { id = endsieg_news.225 }
+		}
+		else = { news_event = { hours = 6 id = endsieg_news.225 } }
 
 		}
 	}
 	option = {
+		name = WW1_eastern_counter_status_quo_option
+		trigger = { WW1_eastern_manual_reply_due = yes }
+		ai_chance = { factor = 25 }
+		if = {
+			limit = { WW1_eastern_manual_reply_due = yes }
+			WW1_eastern_resume_from_brest = yes
+			WW1_eastern_send_status_quo_counter = yes
+		}
+	}
+	option = {
+		name = WW1_eastern_counter_austria_option
+		trigger = { WW1_eastern_manual_reply_due = yes WW1_eastern_can_claim_austrian_land = yes }
+		ai_chance = { factor = 25 }
+		if = {
+			limit = { WW1_eastern_manual_reply_due = yes WW1_eastern_can_claim_austrian_land = yes }
+			WW1_eastern_resume_from_brest = yes
+			WW1_eastern_send_austrian_counter = yes
+		}
+	}
+	option = {
 		name = ww1_brest.refuse_terms
-		trigger = { has_capitulated = no }
+		trigger = { OR = { has_capitulated = no WW1_eastern_manual_reply_due = yes } }
 		ai_chance = {
 			factor = 10
 			modifier = {
 				factor = 0
+				NOT = { has_country_flag = RUS_ww1_brest_advance_authorized }
 				OR = { is_historical_focus_on = yes has_country_flag = RUS_ww1_brest_limited_offer }
 			}
 		}
 		hidden_effect = {
-			clr_country_flag = RUS_ww1_brest_offer_received
-			clr_country_flag = RUS_ww1_brest_limited_offer
-			clr_country_flag = RUS_ww1_brest_queued
-			set_country_flag = RUS_ww1_brest_queued
-			GER = { country_event = { id = ww1_brest.6 hours = 1 } }
+			if = {
+				limit = { WW1_eastern_manual_reply_due = yes }
+				WW1_eastern_resume_from_brest = yes
+				WW1_eastern_refuse_lesser_terms = yes
+			}
+			else_if = {
+				limit = { RUS_ww1_brest_ready = yes has_country_flag = RUS_ww1_brest_offer_received }
+				clr_country_flag = RUS_ww1_brest_offer_received
+				clr_country_flag = RUS_ww1_brest_limited_offer
+				clr_country_flag = RUS_ww1_brest_queued
+				clr_country_flag = RUS_ww1_brest_advance_authorized
+				GER = {
+					set_country_flag = { flag = WW1_eastern_talks_suspended value = 1 days = 60 }
+					country_event = { id = ww1_brest.6 hours = 1 }
+				}
+			}
 		}
 	}
 }
@@ -1635,7 +1689,10 @@ country_event = {
    RUS_ww1_establish_finland = yes
    if = {
     limit = { FNN = { exists = yes has_country_flag = RUS_ww1_finland_created_by_revolution } }
-    country_event = { id = ww1_russia.46 days = 26 }
+    if = {
+     limit = { has_global_flag = october_revolution }
+     country_event = { id = ww1_russia.46 days = 26 }
+    }
    }
   }
  }
@@ -1649,6 +1706,7 @@ country_event = {
  picture = GFX_report_event_fcw
  is_triggered_only = yes
  trigger = {
+  has_global_flag = october_revolution
   NOT = { has_global_flag = RUS_ww1_finnish_civil_war_started }
   NOT = { has_global_flag = whiteswinfinland }
   OR = {

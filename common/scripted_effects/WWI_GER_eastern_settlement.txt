@@ -1,22 +1,255 @@
-# Use the same signatory preference as the Brest offer.
-WW1_eastern_send_lesser_terms = {
-	set_country_flag = { flag = WW1_eastern_offer_pending days = 30 }
-	if = {
-		limit = { SOV = { WW1_eastern_russian_belligerent = yes } }
-		SOV = { WW1_eastern_receive_lesser_terms = { TERMS = $TERMS$ } }
-	}
-	else = { RIE = { WW1_eastern_receive_lesser_terms = { TERMS = $TERMS$ } } }
+# The German deadline is fixed. Individual exchanges only refresh the phase guards.
+WW1_eastern_clear_phase = {
+	clr_country_flag = WW1_eastern_drafting_claims
+	clr_country_flag = WW1_eastern_drafting
+	clr_country_flag = WW1_eastern_terms_armistice
+	clr_country_flag = WW1_eastern_terms_baltic
+	clr_country_flag = WW1_eastern_counter_status_quo
+	clr_country_flag = WW1_eastern_counter_austria
+	clr_country_flag = WW1_eastern_awaiting_vienna
 }
 
-WW1_eastern_receive_lesser_terms = {
-	clr_country_flag = WW1_eastern_terms_baltic
-	clr_country_flag = WW1_eastern_terms_armistice
-	set_country_flag = { flag = WW1_eastern_terms_$TERMS$ days = 30 }
-	country_event = { id = ww1_eastern_settlement.1 }
+WW1_eastern_open_conference = {
+	if = {
+		limit = {
+			WW1_eastern_russian_belligerent = yes
+			GER = { WW1_eastern_can_send_terms = yes }
+		}
+		save_event_target_as = WW1_eastern_delegate
+		WW1_eastern_clear_phase = yes
+		set_country_flag = { flag = WW1_eastern_drafting value = 1 days = 65 }
+		GER = {
+			# Reset the age of any zero-valued markers left in older saves.
+			clr_country_flag = WW1_eastern_conference_live
+			clr_country_flag = WW1_eastern_offer_pending
+			set_country_flag = { flag = WW1_eastern_conference_live value = 1 days = 62 }
+			set_country_flag = { flag = WW1_eastern_offer_pending value = 1 days = 65 }
+			country_event = { id = ww1_eastern_settlement.7 days = 60 }
+			news_event = { id = ww1_eastern_settlement.11 }
+			news_event = { id = ww1_eastern_settlement.12 days = 4 }
+			country_event = { id = ww1_eastern_settlement.4 days = 9 }
+		}
+	}
+}
+
+WW1_eastern_receive_armistice = {
+	WW1_eastern_clear_phase = yes
+	set_country_flag = { flag = WW1_eastern_terms_armistice value = 1 days = 65 }
+	GER = { set_country_flag = { flag = WW1_eastern_offer_pending value = 1 days = 65 } }
+	country_event = { id = ww1_eastern_settlement.1 days = 5 }
+}
+
+WW1_eastern_receive_baltic = {
+	WW1_eastern_clear_phase = yes
+	set_country_flag = { flag = WW1_eastern_terms_baltic value = 1 days = 65 }
+	GER = { set_country_flag = { flag = WW1_eastern_offer_pending value = 1 days = 65 } }
+	country_event = { id = ww1_eastern_settlement.1 days = 5 }
+}
+
+WW1_eastern_send_status_quo_counter = {
+	WW1_eastern_clear_phase = yes
+	set_country_flag = { flag = WW1_eastern_counter_status_quo value = 1 days = 65 }
+	GER = { set_country_flag = { flag = WW1_eastern_offer_pending value = 1 days = 65 } }
+	save_event_target_as = WW1_eastern_delegate
+	GER = { country_event = { id = ww1_eastern_settlement.4 days = 5 } }
+}
+
+WW1_eastern_send_austrian_counter = {
+	GER = {
+		clr_country_flag = WW1_eastern_claim_80
+		clr_country_flag = WW1_eastern_claim_1025
+		clr_country_flag = WW1_eastern_claim_91
+	}
+	WW1_eastern_clear_phase = yes
+	set_country_flag = { flag = WW1_eastern_drafting_claims value = 1 days = 65 }
+	GER = { set_country_flag = { flag = WW1_eastern_offer_pending value = 1 days = 65 } }
+	country_event = { id = ww1_eastern_settlement.6 days = 5 }
+}
+
+WW1_eastern_submit_austrian_claims = {
+	WW1_eastern_clear_phase = yes
+	set_country_flag = { flag = WW1_eastern_counter_austria value = 1 days = 65 }
+	GER = { set_country_flag = { flag = WW1_eastern_offer_pending value = 1 days = 65 } }
+	save_event_target_as = WW1_eastern_delegate
+	GER = { country_event = { id = ww1_eastern_settlement.4 days = 5 } }
+}
+
+WW1_eastern_consult_vienna = {
+	WW1_eastern_clear_phase = yes
+	set_country_flag = { flag = WW1_eastern_awaiting_vienna value = 1 days = 65 }
+	GER = { set_country_flag = { flag = WW1_eastern_offer_pending value = 1 days = 65 } }
+	save_event_target_as = WW1_eastern_delegate
+	AUH = { country_event = { id = ww1_eastern_settlement.5 days = 5 } }
+}
+
+WW1_eastern_switch_to_brest = {
+	WW1_eastern_clear_phase = yes
+	GER = { clr_country_flag = WW1_eastern_offer_pending }
+	set_country_flag = { flag = RUS_ww1_brest_advance_authorized value = 1 days = 65 }
+	set_country_flag = { flag = RUS_ww1_brest_queued value = 1 days = 65 }
+	set_country_flag = { flag = RUS_ww1_brest_offer_received value = 1 days = 65 }
+	country_event = { id = ww1_russia.43 days = 5 }
+}
+
+WW1_eastern_resume_from_brest = {
+	clr_country_flag = RUS_ww1_brest_advance_authorized
+	clr_country_flag = RUS_ww1_brest_queued
+	clr_country_flag = RUS_ww1_brest_offer_received
+	clr_country_flag = RUS_ww1_brest_limited_offer
+}
+
+WW1_eastern_close_conference = {
+	WW1_eastern_clear_phase = yes
+	GER = {
+		clr_country_flag = WW1_eastern_offer_pending
+		clr_country_flag = WW1_eastern_conference_live
+	}
+}
+
+WW1_eastern_refuse_lesser_terms = {
+	WW1_eastern_close_conference = yes
+	GER = {
+		set_country_flag = { flag = WW1_eastern_talks_suspended value = 1 days = 60 }
+		news_event = { id = ww1_eastern_settlement.14 }
+	}
+}
+
+# Only old Verdun starts recorded these occupations as annexations. Set ownership alone
+# so that restoring the Russian title during the war preserves every province controller.
+WW1_eastern_restore_1916_occupation = {
+	if = {
+		limit = {
+			has_start_date > 1915.12.31
+			has_start_date < 1916.1.2
+			GER = { NOT = { has_country_flag = WW1_eastern_1916_occupation_fixed } }
+			WW1_eastern_russian_belligerent = yes
+			NOT = { has_global_flag = treaty_of_brest_litovsk }
+			NOT = { has_global_flag = WW1_eastern_separate_peace_signed }
+			NOT = { has_global_flag = WW1_CP_final_settlement_signed }
+		}
+		save_event_target_as = WW1_eastern_1916_owner
+		GER = {
+			every_owned_state = {
+				limit = {
+					is_core_of = RIE
+					OR = {
+						state = 10 state = 11 state = 87 state = 90 state = 92 state = 94 state = 95
+						state = 97 state = 98 state = 189 state = 190 state = 784 state = 809
+						state = 814 state = 815 state = 1029
+						AND = {
+							OR = { state = 1026 state = 1028 }
+							NOT = { GER = { has_completed_focus = GE1_polish_puppet } }
+						}
+					}
+				}
+				set_state_owner_to = event_target:WW1_eastern_1916_owner
+			}
+			set_country_flag = WW1_eastern_1916_occupation_fixed
+		}
+	}
+}
+
+# Reverse the two land distributions in ww1_germany.31 on the prewar frontier.
+# Other Polish possessions and independent Polish governments are outside these terms.
+WW1_eastern_restore_congress_poland = {
+	save_event_target_as = WW1_eastern_russian_signatory
+	every_state = {
+		limit = {
+			WW1_eastern_congress_polish_state = yes
+			OR = {
+				is_owned_by = GER
+				AND = {
+					is_owned_by = POL
+					POL = { is_subject_of = GER has_cosmetic_tag = POL_RKP }
+				}
+			}
+		}
+		if = {
+			limit = {
+				OR = {
+					is_fully_controlled_by = GER
+					is_fully_controlled_by = AUH
+					is_fully_controlled_by = POL
+					is_fully_controlled_by = event_target:WW1_eastern_russian_signatory
+				}
+			}
+			transfer_state_to = event_target:WW1_eastern_russian_signatory
+		}
+		else = { set_state_owner_to = event_target:WW1_eastern_russian_signatory }
+	}
+	set_global_flag = WW1_eastern_frontier_applied
+}
+
+# Ratify the Polish-Lithuanian and Baltic cession after the white peaces clear occupations.
+WW1_eastern_apply_frontier_cession = {
+	save_event_target_as = WW1_eastern_russian_signatory
+	every_state = {
+		limit = {
+			WW1_eastern_ceded_frontier_state = yes
+			OR = {
+				is_owned_by = event_target:WW1_eastern_russian_signatory
+				is_owned_by = GER
+				AND = {
+					WW1_eastern_congress_polish_state = yes
+					is_owned_by = POL
+					POL = { is_subject_of = GER has_cosmetic_tag = POL_RKP }
+				}
+			}
+		}
+		if = { limit = { NOT = { is_owned_by = GER } } transfer_state_to = GER }
+		set_state_controller_to = GER
+	}
+	# Riga can have separate province controllers left by Russia's former allies.
+	if = {
+		limit = { GER = { owns_state = 808 } }
+		GER = {
+			set_province_controller = 9240
+			set_province_controller = 9340
+			set_province_controller = 10323
+		}
+	}
+	set_global_flag = WW1_eastern_frontier_applied
+}
+
+# Older conferences did not save the signatory. Only reconcile a recent peace
+# while a single independent Russian government remains and the wider war continues.
+WW1_eastern_reconcile_signed_frontier = {
+	if = {
+		limit = {
+			NOT = { has_global_flag = WW1_eastern_frontier_applied }
+			has_global_flag = { flag = WW1_eastern_separate_peace_signed days < 60 }
+			has_start_date < 1919.1.1
+			date < 1936.1.1
+			NOT = { has_global_flag = compiegne }
+			NOT = { has_global_flag = versailles }
+			NOT = { has_global_flag = WW1_CP_final_settlement_signed }
+			NOT = { has_global_flag = treaty_of_brest_litovsk }
+			is_subject = no
+			NOT = { has_war_with = GER }
+			GER = { exists = yes has_capitulated = no }
+			OR = {
+				AND = { tag = RIE NOT = { country_exists = SOV } }
+				AND = { tag = SOV NOT = { country_exists = RIE } }
+			}
+		}
+		if = {
+			limit = { has_global_flag = WW1_eastern_result_baltic }
+			WW1_eastern_apply_frontier_cession = yes
+		}
+		else = { WW1_eastern_restore_congress_poland = yes }
+	}
 }
 
 # Russian signatory scope. Only expressly ceded, signatory-owned states change hands.
 WW1_eastern_accept_lesser_terms = {
+	save_event_target_as = WW1_eastern_russian_signatory
+	if = {
+		limit = { WW1_eastern_austrian_claims_valid = yes has_country_flag = WW1_eastern_awaiting_vienna }
+		set_global_flag = WW1_eastern_result_austria
+		if = { limit = { GER = { has_country_flag = WW1_eastern_claim_80 } } 80 = { transfer_state_to = event_target:WW1_eastern_russian_signatory } }
+		if = { limit = { GER = { has_country_flag = WW1_eastern_claim_1025 } } 1025 = { transfer_state_to = event_target:WW1_eastern_russian_signatory } }
+		if = { limit = { GER = { has_country_flag = WW1_eastern_claim_91 } } 91 = { transfer_state_to = event_target:WW1_eastern_russian_signatory } }
+	}
 	set_global_flag = WW1_eastern_separate_peace_signed
 	clr_global_flag = RUS_ww1_brest_negotiations
 	clr_country_flag = RUS_ww1_brest_queued
@@ -27,15 +260,30 @@ WW1_eastern_accept_lesser_terms = {
 		limit = { has_idea = RUS_ww1_brest_demobilising_army }
 		remove_ideas = RUS_ww1_brest_demobilising_army
 	}
+	# Return occupations on both sides only where all provinces are held by a signatory.
+	# The peace effect handles mixed fronts; third-party combatants keep their positions.
+	every_enemy_country = {
+		limit = { RUS_ww1_brest_coalition_member = yes }
+		every_controlled_state = {
+			limit = { is_owned_by = event_target:WW1_eastern_russian_signatory is_fully_controlled_by = PREV }
+			set_state_controller_to = OWNER
+		}
+		every_owned_state = {
+			limit = { is_fully_controlled_by = event_target:WW1_eastern_russian_signatory }
+			set_state_controller_to = OWNER
+		}
+	}
 	if = {
 		limit = { has_country_flag = WW1_eastern_terms_baltic }
-		if = { limit = { owns_state = 190 } GER = { transfer_state = 190 } }
-		if = { limit = { owns_state = 808 } GER = { transfer_state = 808 } }
+		set_global_flag = WW1_eastern_result_baltic
 	}
+	WW1_eastern_close_conference = yes
 	if = { limit = { is_in_faction = yes } leave_faction = yes }
 	RUS_ww1_enforce_brest_peace = yes
-	GER = {
-		clr_country_flag = WW1_eastern_offer_pending
-		country_event = { id = ww1_eastern_settlement.2 }
+	if = {
+		limit = { has_global_flag = WW1_eastern_result_baltic }
+		WW1_eastern_apply_frontier_cession = yes
 	}
+	else = { WW1_eastern_restore_congress_poland = yes }
+	GER = { news_event = { id = ww1_eastern_settlement.13 } }
 }

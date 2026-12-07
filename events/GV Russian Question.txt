@@ -1,0 +1,183 @@
+add_namespace = GV_russian_question
+
+country_event = {
+	id = GV_russian_question.8
+	title = GV_russian_question.8.t
+	desc = GV_russian_question.8.d
+	picture = GFX_INT_photo_INT_weimar_9
+	is_triggered_only = yes
+	trigger = { tag = GER has_global_flag = central_powers_victory }
+	option = { name = GV_russian_question.8.a }
+}
+
+# Germany selects an existing independent Russian government for a diplomatic offer.
+country_event = {
+	id = GV_russian_question.10
+	title = GV_russian_question.10.t
+	desc = GV_russian_question.10.d
+	picture = GFX_INT_photo_INT_ger_milestone_2
+	is_triggered_only = yes
+	trigger = { tag = GER has_global_flag = central_powers_victory }
+	option = {
+		name = GV_russian_question.10.rie
+		trigger = { RIE = { GV_russian_partner = yes } }
+		ai_chance = { factor = 12 }
+		RIE = { country_event = { id = GV_russian_question.11 days = 1 } }
+	}
+	option = {
+		name = GV_russian_question.10.sov
+		trigger = { SOV = { GV_russian_partner = yes } }
+		ai_chance = { factor = 5 }
+		SOV = { country_event = { id = GV_russian_question.11 days = 1 } }
+	}
+	option = {
+		name = GV_russian_question.10.whr
+		trigger = { WHR = { GV_russian_partner = yes } }
+		ai_chance = { factor = 12 }
+		WHR = { country_event = { id = GV_russian_question.11 days = 1 } }
+	}
+	option = { name = GV_russian_question.10.none add_political_power = 15 }
+}
+
+country_event = {
+	id = GV_russian_question.11
+	title = GV_russian_question.11.t
+	desc = GV_russian_question.11.d
+	picture = GFX_report_event_treaty_of_brest_litovsk
+	is_triggered_only = yes
+	trigger = {
+		OR = { tag = RIE tag = SOV tag = WHR }
+		is_subject = no
+		NOT = { has_war_with = GER }
+		FROM = { tag = GER }
+	}
+	option = {
+		name = GV_russian_question.11.a
+		trigger = { GV_russian_partner = yes }
+		ai_chance = { factor = 70 }
+		add_political_power = 25
+		give_military_access = GER
+		FROM = {
+			give_military_access = ROOT
+			country_event = { id = GV_russian_question.7 days = 1 }
+		}
+	}
+	option = {
+		name = GV_russian_question.11.b
+		ai_chance = { factor = 30 }
+		FROM = { country_event = { id = GV_russian_question.6 days = 1 } }
+	}
+}
+
+# Germany selects an active Russian civil-war partner. The partner accepts or refuses.
+country_event = {
+	id = GV_russian_question.2
+	title = GV_russian_question.2.t
+	desc = GV_russian_question.2.d
+	picture = GFX_INT_photo_INT_ger_milestone_1
+	is_triggered_only = yes
+	trigger = { tag = GER has_global_flag = central_powers_victory }
+	option = {
+		name = GV_russian_question.2.rie
+		trigger = { RIE = { GV_russian_partner_at_war = yes } }
+		ai_chance = { factor = 12 }
+		RIE = { country_event = { id = GV_russian_question.3 days = 1 } }
+	}
+	option = {
+		name = GV_russian_question.2.sov
+		trigger = { SOV = { GV_russian_partner_at_war = yes } }
+		ai_chance = { factor = 5 }
+		SOV = { country_event = { id = GV_russian_question.3 days = 1 } }
+	}
+	option = {
+		name = GV_russian_question.2.whr
+		trigger = { WHR = { GV_russian_partner_at_war = yes } }
+		ai_chance = { factor = 12 }
+		WHR = { country_event = { id = GV_russian_question.3 days = 1 } }
+	}
+	option = { name = GV_russian_question.2.none add_political_power = 15 }
+}
+
+# add_to_war preserves the existing side of the civil war and uses the actual
+# rival read from the invited government's current wars.
+country_event = {
+	id = GV_russian_question.3
+	title = GV_russian_question.3.t
+	desc = GV_russian_question.3.d
+	picture = GFX_report_event_petrograd
+	is_triggered_only = yes
+	trigger = { FROM = { tag = GER } }
+	option = {
+		name = GV_russian_question.3.a
+		trigger = { GV_russian_partner_at_war = yes }
+		ai_chance = { factor = 65 }
+		if = {
+			limit = { GV_russian_opponent_SOV = yes }
+			GER = {
+				add_to_war = { targeted_alliance = ROOT enemy = SOV }
+				if = {
+					limit = { has_war_with = SOV }
+					country_event = { id = GV_russian_question.4 days = 1 }
+				}
+				else = { country_event = { id = GV_russian_question.6 days = 1 } }
+			}
+		}
+		else_if = {
+			limit = { GV_russian_opponent_WHR = yes }
+			GER = {
+				add_to_war = { targeted_alliance = ROOT enemy = WHR }
+				if = {
+					limit = { has_war_with = WHR }
+					country_event = { id = GV_russian_question.4 days = 1 }
+				}
+				else = { country_event = { id = GV_russian_question.6 days = 1 } }
+			}
+		}
+		else_if = {
+			limit = { GV_russian_opponent_RIE = yes }
+			GER = {
+				add_to_war = { targeted_alliance = ROOT enemy = RIE }
+				if = {
+					limit = { has_war_with = RIE }
+					country_event = { id = GV_russian_question.4 days = 1 }
+				}
+				else = { country_event = { id = GV_russian_question.6 days = 1 } }
+			}
+		}
+	}
+	option = {
+		name = GV_russian_question.3.b
+		ai_chance = { factor = 35 }
+		GER = { country_event = { id = GV_russian_question.6 days = 1 } }
+	}
+}
+
+country_event = {
+	id = GV_russian_question.4
+	title = GV_russian_question.4.t
+	desc = GV_russian_question.4.d
+	picture = GFX_INT_photo_INT_weimar_10
+	is_triggered_only = yes
+	trigger = { tag = GER }
+	option = { name = GV_russian_question.4.a add_war_support = 0.03 }
+}
+
+country_event = {
+	id = GV_russian_question.6
+	title = GV_russian_question.6.t
+	desc = GV_russian_question.6.d
+	picture = GFX_INT_photo_INT_weimar_26
+	is_triggered_only = yes
+	trigger = { tag = GER }
+	option = { name = GV_russian_question.6.a add_political_power = 20 }
+}
+
+country_event = {
+	id = GV_russian_question.7
+	title = GV_russian_question.7.t
+	desc = GV_russian_question.7.d
+	picture = GFX_INT_photo_INT_sov_rework_4
+	is_triggered_only = yes
+	trigger = { tag = GER }
+	option = { name = GV_russian_question.7.a add_political_power = 25 add_stability = 0.03 }
+}

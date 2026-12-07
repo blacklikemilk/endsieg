@@ -1,0 +1,114 @@
+add_namespace = ww1_german_austria
+
+country_event = {
+    id = ww1_german_austria.1
+    title = ww1_german_austria.1.t
+    desc = ww1_german_austria.1.d
+    picture = GFX_report_event_german_reichstag_gathering
+    is_triggered_only = yes
+    fire_only_once = yes
+    trigger = { tag = GER WW1_GER_AUS_intervention_possible = yes }
+
+    option = {
+        name = ww1_german_austria.1.a
+        trigger = { WW1_GER_AUS_intervention_possible = yes }
+        ai_chance = { factor = 70 modifier = { factor = 0 is_historical_focus_on = yes } }
+        if = {
+            limit = { WW1_GER_AUS_intervention_possible = yes }
+            set_global_flag = WW1_GER_AUS_coup_attempted
+            country_event = { id = ww1_german_austria.5 days = 2 }
+        }
+    }
+    option = {
+        name = ww1_german_austria.1.b
+        ai_chance = { factor = 30 }
+        set_global_flag = WW1_GER_AUS_coup_declined
+    }
+}
+
+# Keep the delay in Germany so Berlin also gets an answer if Austria disappears.
+country_event = {
+    id = ww1_german_austria.5
+    hidden = yes
+    is_triggered_only = yes
+    trigger = { tag = GER has_global_flag = WW1_GER_AUS_coup_attempted }
+    immediate = {
+        if = {
+            limit = { WW1_GER_AUS_intervention_possible = yes }
+            AUS = { country_event = ww1_german_austria.2 }
+        }
+        else = { country_event = ww1_german_austria.6 }
+    }
+}
+
+country_event = {
+    id = ww1_german_austria.2
+    title = ww1_german_austria.2.t
+    desc = ww1_german_austria.2.d
+    picture = GFX_report_event_austrian_reinforcements
+    is_triggered_only = yes
+    fire_only_once = yes
+    trigger = { tag = AUS has_global_flag = WW1_GER_AUS_coup_attempted }
+
+    option = {
+        name = ww1_german_austria.2.a
+        trigger = { WW1_GER_AUS_intervention_possible = yes }
+        ai_chance = { factor = 70 }
+        if = {
+            limit = { WW1_GER_AUS_intervention_possible = yes }
+            set_global_flag = WW1_GER_AUS_coup_complied
+            GER = {
+                country_event = ww1_german_austria.3
+                annex_country = { target = AUS transfer_troops = yes }
+            }
+        }
+        else = { GER = { country_event = ww1_german_austria.6 } }
+    }
+    option = {
+        name = ww1_german_austria.2.b
+        trigger = { WW1_GER_AUS_intervention_possible = yes }
+        ai_chance = { factor = 30 }
+        if = {
+            limit = { WW1_GER_AUS_intervention_possible = yes }
+            set_global_flag = WW1_GER_AUS_coup_resisted
+            GER = {
+                declare_war_on = { target = AUS type = annex_everything }
+                country_event = ww1_german_austria.4
+            }
+        }
+        else = { GER = { country_event = ww1_german_austria.6 } }
+    }
+    option = {
+        name = ww1_german_austria.2.c
+        trigger = { WW1_GER_AUS_intervention_possible = no }
+        GER = { country_event = ww1_german_austria.6 }
+    }
+}
+
+country_event = {
+    id = ww1_german_austria.3
+    title = ww1_german_austria.3.t
+    desc = ww1_german_austria.3.d
+    picture = GFX_report_event_german_reichstag_gathering
+    is_triggered_only = yes
+    option = { name = ww1_german_austria.3.a }
+}
+
+country_event = {
+    id = ww1_german_austria.4
+    title = ww1_german_austria.4.t
+    desc = ww1_german_austria.4.d
+    picture = GFX_report_event_austria_chooses_war
+    is_triggered_only = yes
+    option = { name = ww1_german_austria.4.a }
+}
+
+country_event = {
+    id = ww1_german_austria.6
+    title = ww1_german_austria.6.t
+    desc = ww1_german_austria.6.d
+    picture = GFX_report_event_german_reichstag_gathering
+    is_triggered_only = yes
+    fire_only_once = yes
+    option = { name = ww1_german_austria.6.a }
+}

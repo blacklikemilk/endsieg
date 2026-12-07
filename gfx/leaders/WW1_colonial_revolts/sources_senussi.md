@@ -1,0 +1,1 @@
+Idris al-Senussi was photographed with Italian officers in 1919. The portrait crops the central figure in the [photograph](https://commons.wikimedia.org/wiki/File:Idris_and_Italian_Soldiers_1919.png). Photographer unknown, public domain. The pre-1917 branch uses the existing Endsieg portrait of Ahmed Sharif.

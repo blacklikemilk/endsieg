@@ -1,0 +1,79 @@
+ww1_mittelafrika_category = {
+	WW1_mittelafrika_volunteers = {
+		icon = generic_political_actions
+		allowed = { original_tag = GER }
+		targets = { IRQ LEB PAL SYR KEN TUN NGA MLI SRL CAM JAM MAD SUD SEN EGY SES }
+		target_trigger = {
+			FROM = { WW1_colonial_active_revolt = yes }
+			NOT = { has_war_with = FROM }
+		}
+		visible = { has_global_flag = WW1_colonial_crisis_started FROM = { WW1_colonial_active_revolt = yes } }
+		available = {
+			FROM = { WW1_colonial_active_revolt = yes }
+			FROM = { capital_scope = { is_controlled_by = PREV } }
+			has_manpower > 3999
+			has_equipment = { infantry_equipment > 399 }
+			NOT = { has_country_flag = WW1_mittelafrika_volunteers_cooldown }
+		}
+		cost = 25
+		complete_effect = {
+			set_country_flag = { flag = WW1_mittelafrika_volunteers_cooldown value = 1 days = 60 }
+			add_manpower = -4000
+			send_equipment = { equipment = infantry_equipment amount = 400 target = FROM }
+			if = {
+				limit = { NOT = { has_country_flag = WW1_colonial_volunteer_rule } }
+				set_country_flag = WW1_colonial_volunteer_rule
+				add_relation_rule_override = { can_send_volunteers = yes trigger = WW1_colonial_volunteer_destination usage_desc = WW1_colonial_volunteer_permission_tt }
+			}
+			FROM = {
+				set_country_flag = WW1_GER_volunteer_mission
+				WW1_colonial_raise_volunteers = yes
+			}
+		}
+		ai_will_do = { factor = 3 }
+	}
+	WW1_mittelafrika_rifles = {
+		icon = generic_political_actions
+		allowed = { original_tag = GER }
+		targets = { IRQ LEB PAL SYR KEN TUN NGA MLI SRL CAM JAM MAD SUD SEN EGY SES }
+		target_trigger = {
+			FROM = { WW1_colonial_active_revolt = yes }
+			NOT = { has_war_with = FROM }
+		}
+		visible = { has_global_flag = WW1_colonial_crisis_started FROM = { WW1_colonial_active_revolt = yes } }
+		available = {
+			FROM = { WW1_colonial_active_revolt = yes }
+			has_equipment = { infantry_equipment > 499 }
+			NOT = { has_country_flag = WW1_mittelafrika_rifles_cooldown }
+		}
+		cost = 10
+		complete_effect = {
+			set_country_flag = { flag = WW1_mittelafrika_rifles_cooldown value = 1 days = 30 }
+			send_equipment = { equipment = infantry_equipment amount = 500 target = FROM }
+		}
+		ai_will_do = { factor = 3 }
+	}
+	WW1_mittelafrika_expedition = {
+		icon = generic_political_actions
+		allowed = { original_tag = GER }
+		targets = { KEN TUN NGA MLI MAD SUD SEN EGY }
+		target_trigger = {
+			FROM = { WW1_mittelafrika_intervention_candidate = yes }
+		}
+		visible = { has_global_flag = WW1_colonial_crisis_started FROM = { WW1_mittelafrika_intervention_candidate = yes } }
+		available = {
+			has_global_flag = central_powers_victory
+			FROM = { WW1_mittelafrika_intervention_target = yes }
+			has_war = no
+			NOT = { has_non_aggression_pact_with = FROM }
+			NOT = { has_country_flag = WW1_mittelafrika_expedition_cooldown }
+		}
+		cost = 50
+		complete_effect = {
+			set_country_flag = { flag = WW1_mittelafrika_expedition_cooldown value = 1 days = 1 }
+			FROM = { set_country_flag = WW1_mittelafrika_expedition_launched }
+			declare_war_on = { target = FROM type = annex_everything }
+		}
+		ai_will_do = { factor = 1 }
+	}
+}

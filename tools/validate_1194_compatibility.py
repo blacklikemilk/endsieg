@@ -89,6 +89,10 @@ def scalar(value):
 def inspect(nodes, rel):
     problems = []
     for n, ancestors in walk(nodes):
+        if rel.startswith('common/idea_tags/') and n.key == 'slot' and n.value in (
+            'theorist', 'army_chief', 'navy_chief', 'air_chief', 'high_command',
+        ):
+            problems.append((n, 'The Officer Corps view requires character_slot for military advisors'))
         if n.key == 'NOR':
             # NOR scopes to Norway. These mutually exclusive settlement outcomes
             # cannot all be prerequisites in that scope.
@@ -141,7 +145,7 @@ def main():
     repo = args.repo.resolve()
     errors, parsed, registration = [], 0, set()
     folders = ['common/decisions', 'common/ai_strategy_plans', 'common/scripted_effects',
-               'common/scripted_triggers', 'common/ideas', 'common/collections', 'history/countries']
+               'common/scripted_triggers', 'common/idea_tags', 'common/ideas', 'common/collections', 'history/countries']
     for folder in folders:
         for path in sorted((repo / folder).rglob('*.txt')):
             rel = path.relative_to(repo).as_posix()

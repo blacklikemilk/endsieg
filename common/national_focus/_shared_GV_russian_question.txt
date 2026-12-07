@@ -1,0 +1,86 @@
+# German victory settlement branch shared by the postwar German tree.
+# This branch deliberately asks the surviving Russian government before Berlin
+# commits troops.  It remains valid for the imperial, Soviet and White tags.
+shared_focus = {
+	id = GV_GER_russian_question
+	icon = GFX_goal_generic_demand_territory
+	cost = 13
+	relative_position_id = GV_GER_peace_estimates x = 19 y = 1
+	prerequisite = { focus = GV_GER_peace_estimates }
+	available = {
+		has_global_flag = central_powers_victory
+		date < 1936.1.1
+	}
+	ai_will_do = { factor = 12 }
+	completion_reward = {
+		add_political_power = 20
+		country_event = { id = GV_russian_question.8 days = 1 }
+	}
+}
+
+shared_focus = {
+	id = GV_GER_russian_question_mission
+	icon = GFX_focus_generic_military_mission
+	cost = 13
+	relative_position_id = GV_GER_russian_question x = -2 y = 1
+	prerequisite = { focus = GV_GER_russian_question }
+	mutually_exclusive = { focus = GV_GER_russian_question_intervention }
+	available = { any_country = { GV_russian_partner = yes } }
+	cancel_if_invalid = yes
+	ai_will_do = { factor = 10 }
+	completion_reward = {
+		country_event = { id = GV_russian_question.10 days = 1 }
+	}
+}
+
+shared_focus = {
+	id = GV_GER_russian_question_intervention
+	icon = GFX_goal_generic_army_doctrines
+	cost = 13
+	relative_position_id = GV_GER_russian_question x = 2 y = 1
+	prerequisite = { focus = GV_GER_russian_question }
+	mutually_exclusive = { focus = GV_GER_russian_question_mission }
+	available = { any_country = { GV_russian_partner_at_war = yes } }
+	cancel_if_invalid = yes
+	ai_will_do = { factor = 3 modifier = { factor = 0 is_historical_focus_on = yes } }
+	completion_reward = {
+		country_event = { id = GV_russian_question.2 days = 1 }
+	}
+}
+
+shared_focus = {
+	id = GV_GER_russian_question_settlement
+	icon = GFX_goal_generic_trade
+	cost = 10
+	relative_position_id = GV_GER_russian_question_mission x = 0 y = 1
+	prerequisite = { focus = GV_GER_russian_question_mission }
+	ai_will_do = { factor = 8 }
+	completion_reward = {
+		add_political_power = 35
+		add_stability = 0.02
+			if = {
+				limit = {
+					has_idea = GV_interbellum_credit
+				}
+				add_political_power = 15
+				add_stability = 0.01
+			}
+			else = {
+				add_timed_idea = { idea = GV_interbellum_credit days = 180 }
+			}
+		}
+}
+
+shared_focus = {
+	id = GV_GER_russian_question_eastern_command
+	icon = GFX_goal_generic_army_artillery
+	cost = 10
+	relative_position_id = GV_GER_russian_question_intervention x = 0 y = 1
+	prerequisite = { focus = GV_GER_russian_question_intervention }
+	ai_will_do = { factor = 6 }
+	completion_reward = {
+		army_experience = 15
+		add_war_support = 0.03
+			add_tech_bonus = { name = GV_GER_russian_question_eastern_command bonus = 0.35 uses = 1 category = support_tech }
+		}
+}

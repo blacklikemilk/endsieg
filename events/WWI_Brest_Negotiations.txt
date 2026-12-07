@@ -83,9 +83,30 @@ country_event = {
         tag = GER
         # Do not let a queued historical offer surface while the eastern
         # settlement decision is offering its separate peace terms.
-        NOT = { has_country_flag = WW1_eastern_offer_pending }
+        WW1_eastern_lesser_offer_outstanding = no
         NOT = { has_global_flag = WW1_eastern_separate_peace_signed }
-        event_target:RUS_ww1_brest_signatory = { RUS_ww1_brest_ready = yes }
+        if = {
+            limit = { has_event_target = RUS_ww1_brest_signatory }
+            event_target:RUS_ww1_brest_signatory = { RUS_ww1_brest_ready = yes }
+        }
+        else = {
+            OR = {
+                SOV = { WW1_eastern_manual_conference_delegate = yes }
+                RIE = { WW1_eastern_manual_conference_delegate = yes }
+            }
+        }
+    }
+
+    immediate = {
+        # Older saves can have a manual conference queued without a saved delegate.
+        if = {
+            limit = { NOT = { has_event_target = RUS_ww1_brest_signatory } }
+            if = {
+                limit = { SOV = { WW1_eastern_manual_conference_delegate = yes } }
+                SOV = { save_event_target_as = RUS_ww1_brest_signatory }
+            }
+            else = { RIE = { save_event_target_as = RUS_ww1_brest_signatory } }
+        }
     }
 
     option = {
@@ -95,10 +116,10 @@ country_event = {
         hidden_effect = {
             event_target:RUS_ww1_brest_signatory = {
                 if = {
-                    limit = { RUS_ww1_brest_ready = yes }
+                    limit = { RUS_ww1_brest_ready = yes NOT = { has_country_flag = RUS_ww1_brest_offer_received } }
                     clr_country_flag = RUS_ww1_brest_limited_offer
                     set_country_flag = RUS_ww1_brest_offer_received
-                    country_event = { id = ww1_russia.43 hours = 1 }
+                    country_event = { id = ww1_russia.43 }
                 }
             }
         }
@@ -113,10 +134,10 @@ country_event = {
         hidden_effect = {
             event_target:RUS_ww1_brest_signatory = {
                 if = {
-                    limit = { RUS_ww1_brest_ready = yes }
+                    limit = { RUS_ww1_brest_ready = yes NOT = { has_country_flag = RUS_ww1_brest_offer_received } }
                     set_country_flag = RUS_ww1_brest_limited_offer
                     set_country_flag = RUS_ww1_brest_offer_received
-                    country_event = { id = ww1_russia.43 hours = 1 }
+                    country_event = { id = ww1_russia.43 }
                 }
             }
         }

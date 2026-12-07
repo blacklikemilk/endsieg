@@ -67,3 +67,28 @@ The timetable applies to all four WWI bookmarks (1910, 1914, 1916 and March 1918
 | 24 July 1923 | Lausanne can follow Mudanya and the abolition of the sultanate. |
 
 [Turkish Ministry of Culture, 1919 chronology](https://www.ktb.gov.tr/EN-103930/1919.html) · [Turkish Academy of Sciences, Greek offensive](https://tuba.gov.tr/en/publications/non-periodical-publications/history/local-history-of-the-national-struggle-1918-1923-vol-3-bilecik-bursa-canakkale-kocaeli-sakarya-yalova/greek-assault-and-south-marmara) · [Turkish Ministry of Foreign Affairs, Treaty of Lausanne](https://www.mfa.gov.tr/treaty-with-turkey-and-other-instruments-signed-at-lausanne.en.mfa)
+
+## Colonial crisis after a German victory
+
+Count from the final Central Powers settlement. These alternate-history outbreaks depend on who holds the territory when the event comes due and which garrisons the colonial government funded.
+
+| Days after peace | What can happen |
+| --- | --- |
+| 0-3 | Germany recovers prewar Togoland (Togo and Western Togoland) from French or British administration. Defeated Britain and France receive *An Empire on Credit* for two years. London chooses between reinforcements for East Africa and for the Ceylon and Jamaica stations. Suez remains a priority under either budget. Paris chooses between reinforcing Tunisia and protecting Cambodia and Madagascar. If the Ottomans already signed Mudros, the occupation missions withdraw from mainland Turkey. |
+| 45-63 | Berlin receives a Senussi delegation. Eighteen days later the Senussi leadership can campaign for Libyan districts held by defeated colonial powers. The decision to fight rests with the Senussi. |
+| 60-140 | Baghdad on day 60, Beirut on day 85, Egypt on day 95, Jerusalem on day 115 and Damascus on day 140 can challenge imperial rule. The former Ottoman mandates require Mudros. The British reinforce Suez and Alexandria where they still hold the ports, and add one level of land fort at each canal entrance. An Egyptian victory requires taking the canal. |
+| 175-280 | Kenya, Tunisia, Nigeria and French Sudan can rise on days 175, 205, 245 and 280. |
+| 320-430 | Ceylon, Cambodia, Jamaica and Madagascar can rise on days 320, 355, 395 and 430. |
+| 475-510 | The last scheduled challenges are in Sudan on day 475 and Senegal on day 510. |
+
+During a revolt, Germany can supply 500 rifles for 10 political power or raise a locally commanded brigade for 25 political power, 4,000 men and 400 rifles. Germany can fund another rifle shipment after 30 days or a brigade after 60 days. Each cooldown applies across all recipients.
+
+The rebels secure a local white peace when they control every province in the contested districts. An imperial foothold keeps the war open. Once an African government expels Britain or France, Germany has 180 days to launch an expedition for 50 political power, provided both Germany and the independent target are at peace and the target has stayed outside a faction.
+
+### After a local victory
+
+| Time since independence | Event and choices |
+| --- | --- |
+| 60 days after Egyptian victory | Egypt can offer Britain fixed tolls with joint pilotage, propose a higher tariff under an Egyptian canal board, or set its own dues. If Egypt makes an offer, London answers seven days later. A signed convention lasts two years and gives Egypt revenue and Britain preferential trade. |
+| 180 days after the Senussi's latest local victory | Once the Senussi are at peace, the Libyan Congress can leave revenue and levies with the councils, gaining stability and faster infrastructure construction, or create a unified command, gaining army experience, organisation and faster training at a cost in stability. The institutional modifiers last two years. |
+| Days 365-729 after expelling Britain or France | A surviving independent African government at peace can offer a commercial port lease, seek mutual guarantees from an independent African neighbour, or reject outside involvement. The first two options require an eligible port or neighbour. A foreign partner replies after seven days. A German acceptance finances one civilian factory in the port state and gives preferential trade for two years. |

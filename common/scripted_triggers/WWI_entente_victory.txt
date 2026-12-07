@@ -1,0 +1,74 @@
+# Country scope, evaluated before the separate armistices clear the war.
+WW1_fighting_entente_victor = {
+	exists = yes
+	is_subject = no
+	has_capitulated = no
+	has_war_with = GER
+	NOT = { is_in_faction_with = GER }
+	OR = {
+		has_faction_template = faction_template_ww1_entente
+		AND = { is_in_faction_with = FRA FRA = { has_war_with = GER } }
+		AND = { is_in_faction_with = ENG ENG = { has_war_with = GER } }
+	}
+}
+
+WW1_is_entente_russian_victor = {
+	has_country_flag = WW1_entente_russian_victor
+	exists = yes
+	is_subject = no
+	has_capitulated = no
+	NOT = { is_in_faction_with = GER }
+}
+
+# The Entente may already have demobilised by the time Versailles is signed.
+WW1_entente_russian_award_active = {
+	has_global_flag = compiegne
+	NOT = { has_global_flag = ww1_compiegne_armistice_failed }
+	NOT = { has_global_flag = player_wants_custom_peacedeals }
+	NOT = { has_global_flag = central_powers_victory }
+	OR = {
+		RIE = { WW1_is_entente_russian_victor = yes }
+		WHR = { WW1_is_entente_russian_victor = yes }
+		SOV = { WW1_is_entente_russian_victor = yes }
+	}
+}
+
+WW1_entente_partition_available = {
+	has_global_flag = versailles
+	has_global_flag = WW1_entente_france_victor
+	WW1_entente_russian_award_active = yes
+	NOT = { has_global_flag = WW1_entente_germany_partitioned }
+	FRA = { exists = yes is_subject = no has_capitulated = no NOT = { has_war_with = GER } }
+	GER = {
+		exists = yes
+		is_subject = no
+		has_civil_war = no
+		owns_state = 64
+		owns_state = 1048
+		owns_state = 52
+		owns_state = 54
+		owns_state = 65
+		owns_state = 42
+		owns_state = 51
+		owns_state = 984
+		owns_state = 1027
+		owns_state = 1044
+		controls_state = 52
+		controls_state = 54
+		controls_state = 65
+		controls_state = 42
+		controls_state = 51
+		controls_state = 984
+		controls_state = 1027
+		controls_state = 1044
+	}
+	NOT = { country_exists = BAY }
+	NOT = { country_exists = SAX }
+	NOT = { country_exists = RHI }
+	NOT = {
+		any_country = {
+			WW1_is_entente_russian_victor = yes
+			OR = { has_war_with = FRA has_war_with = GER }
+		}
+	}
+}

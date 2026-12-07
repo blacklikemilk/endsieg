@@ -68,6 +68,46 @@ endsieg_rations_update_ai_production = {
 	}
 }
 
+# Small 1910 economies can run out even while the AI requests a military
+# production line. Reserve a civilian factory only during an actual shortage.
+endsieg_rations_run_civilian_packing = {
+	if = {
+		limit = {
+			is_ai = yes
+			has_start_date > 1909.12.31
+			has_start_date < 1911.1.1
+			check_variable = { endsieg_ration_daily_use > 0 }
+			num_of_civilian_factories > 0
+		}
+		set_temp_variable = { packing_days = endsieg_ration_stockpile }
+		divide_temp_variable = { packing_days = endsieg_ration_daily_use }
+		if = {
+			limit = {
+				check_variable = { packing_days < 7 }
+				NOT = { has_idea = endsieg_civilian_ration_packing }
+				num_of_civilian_factories_available_for_projects > 0
+			}
+			add_ideas = endsieg_civilian_ration_packing
+		}
+		if = {
+			limit = { has_idea = endsieg_civilian_ration_packing }
+			if = {
+				limit = { check_variable = { packing_days < 30 } }
+				set_temp_variable = { packed_rations = endsieg_ration_daily_use }
+				multiply_temp_variable = { packed_rations = 2 }
+				clamp_temp_variable = { var = packed_rations max = 20 }
+				add_equipment_to_stockpile = { type = rations_1 amount = var:packed_rations }
+				endsieg_rations_read_stockpile = yes
+			}
+			else = { remove_ideas = endsieg_civilian_ration_packing }
+		}
+	}
+	else_if = {
+		limit = { has_idea = endsieg_civilian_ration_packing }
+		remove_ideas = endsieg_civilian_ration_packing
+	}
+}
+
 endsieg_rations_initialize = {
 	# Some country histories (including late releases) do not grant either
 	# unlock. Keep ration-enabled countries able to produce or buy rations.
@@ -98,6 +138,7 @@ endsieg_rations_initialize = {
 
 endsieg_rations_disable = {
 	set_country_flag = endsieg_rations_disabled
+	if = { limit = { has_idea = endsieg_civilian_ration_packing } remove_ideas = endsieg_civilian_ration_packing }
 	clr_country_flag = endsieg_rations_ai_produce
 	if = { limit = { has_idea = endsieg_low_rations } remove_ideas = endsieg_low_rations }
 	if = { limit = { has_idea = endsieg_no_rations } remove_ideas = endsieg_no_rations }
@@ -119,6 +160,7 @@ endsieg_rations_daily_tick = {
 	endsieg_rations_measure_demand = yes
 
 	endsieg_rations_read_stockpile = yes
+	endsieg_rations_run_civilian_packing = yes
 	set_variable = { endsieg_ration_before_meals = endsieg_ration_stockpile }
 
 	set_variable = { endsieg_ration_daily_burn = endsieg_ration_daily_use }

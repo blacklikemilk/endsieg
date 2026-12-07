@@ -1,0 +1,106 @@
+# Called by France only after all three delegations have accepted.
+WWI_enact_sykes_picot = {
+	if = {
+		limit = { WWI_sykes_picot_conference_available = yes }
+		set_global_flag = WWI_sykes_picot_closed
+		set_global_flag = WWI_sykes_picot_ratified
+
+		# The Petrograd exchange covers Trebizond, Erzurum/Van and the Bitlis-Siirt hinterland.
+		every_state = {
+			limit = {
+				OR = { state = 354 state = 800 state = 352 }
+				is_owned_by = TUR
+				OR = {
+					is_fully_controlled_by = TUR
+					AND = { RIE = { WW1_is_entente_russian_victor = yes } is_fully_controlled_by = RIE }
+					AND = { WHR = { WW1_is_entente_russian_victor = yes } is_fully_controlled_by = WHR }
+					AND = { SOV = { WW1_is_entente_russian_victor = yes } is_fully_controlled_by = SOV }
+				}
+			}
+			WW1_cede_state_to_entente_russia = yes
+		}
+
+		# French coast and the Adana, Mersin and Diyarbakir districts of the blue zone.
+		every_state = {
+			limit = {
+				OR = { state = 553 state = 799 state = 344 state = 345 state = 350 }
+				OR = {
+					WWI_sykes_picot_disposable_district = yes
+					AND = { OR = { state = 344 state = 345 } OR = { is_owned_by = TUR is_owned_by = FRA } WWI_occupation_district_available_FRA = yes }
+				}
+			}
+			transfer_state_to = FRA
+			clr_state_flag = WWI_anatolian_occupation_district
+		}
+
+		# Inland Syria and Mosul form the Arab government in the French sphere.
+		if = {
+			limit = {
+				OR = {
+					AND = { NOT = { country_exists = SYR } 554 = { WWI_sykes_picot_disposable_district = yes } }
+					SYR = { has_country_flag = WWI_faisal_at_damascus is_subject = no owns_state = 554 has_war = no }
+				}
+			}
+			every_state = {
+				limit = {
+					OR = { state = 554 state = 677 state = 680 state = 1032 state = 1089 state = 676 state = 1090 }
+					WWI_sykes_picot_disposable_district = yes
+				}
+				transfer_state_to = SYR
+			}
+			SYR = {
+				set_cosmetic_tag = SYR_wwi_arab_kingdom
+				set_capital = { state = 554 }
+				add_opinion_modifier = { target = FRA modifier = WWI_sykes_picot_trade }
+			}
+			FRA = { give_guarantee = SYR }
+		}
+
+		# The British red zone includes Baghdad and Basra. The western desert
+		# and Transjordan are an Arab administration with British advisers.
+		every_state = {
+			limit = { OR = { state = 291 state = 1087 } WWI_sykes_picot_disposable_district = yes }
+			transfer_state_to = ENG
+		}
+		if = {
+			limit = {
+				OR = {
+					AND = { NOT = { country_exists = JOR } 455 = { WWI_sykes_picot_disposable_district = yes } }
+					JOR = { owns_state = 455 is_subject_of = ENG has_war = no }
+				}
+			}
+			every_state = {
+				limit = {
+					OR = { state = 455 state = 1060 state = 675 state = 1086 state = 1088 }
+					WWI_sykes_picot_disposable_district = yes
+				}
+				transfer_state_to = JOR
+			}
+			if = { limit = { JOR = { is_subject_of = ENG } } ENG = { set_autonomy = { target = JOR autonomy_state = autonomy_free end_wars = no } } }
+			JOR = {
+				set_cosmetic_tag = JOR_wwi_emirate
+				add_opinion_modifier = { target = ENG modifier = WWI_sykes_picot_trade }
+			}
+			ENG = { give_guarantee = JOR }
+		}
+
+		# Haifa and Acre have no separate port state. Represent their concession
+		# with docking rights in the jointly guaranteed Palestinian administration.
+		if = {
+			limit = { NOT = { country_exists = PAL } 988 = { WWI_sykes_picot_disposable_district = yes } }
+			every_state = {
+				limit = { OR = { state = 988 state = 454 state = 987 } WWI_sykes_picot_disposable_district = yes }
+				transfer_state_to = PAL
+			}
+			PAL = {
+				set_capital = { state = 988 }
+				set_cosmetic_tag = PAL_sykes_picot
+				diplomatic_relation = { country = ENG relation = docking_rights active = yes }
+			}
+			ENG = { give_guarantee = PAL }
+			FRA = { give_guarantee = PAL }
+			every_country = { limit = { WW1_is_entente_russian_victor = yes } give_guarantee = PAL }
+		}
+		news_event = { id = ww1_sykes_picot.5 hours = 6 }
+	}
+}

@@ -12,16 +12,20 @@ country_event = {
 	picture = GFX_report_event_german_speech#TODO
 
 	fire_only_once = yes
-	mean_time_to_happen = { days = 1 }
 
 	trigger = {
-		is_in_1942_or_earlier = yes
+		has_start_date > 1935.12.31
 		is_in_ww2 = yes
 		tag = USA
-		date > 1942.10.21
+		# The cable and Vichy reply each take one day before the landings.
+		NOT = { date < 1942.11.6 }
 		date < 1943.1.1
 		country_exists = EFR
-		NOT = { USA = { has_war_with = EFR } }
+		has_war_with = GER
+		NOT = { has_war_with = EFR }
+		NOT = { is_in_faction_with = EFR }
+		NOT = { is_in_faction_with = GER }
+		EFR = { OR = { controls_province = 7069 controls_province = 7132 controls_province = 1145 } }
 	}
 
 	option = { #send ultimatum
@@ -51,9 +55,10 @@ country_event = {
 		news_event = { id = news_1942.1 days = 2 }
 		hidden_effect = { USA = { country_event = { id = EFR_1942.4 days = 1 } } }
 		ai_chance = { factor = 100 }
-		FRA = {
-			transfer_state = 310
-			transfer_state = 543
+		if = {
+			limit = { country_exists = FRA }
+			if = { limit = { owns_state = 310 } FRA = { transfer_state = 310 } }
+			if = { limit = { owns_state = 543 } FRA = { transfer_state = 543 } }
 		}
 	}
 
@@ -88,25 +93,31 @@ country_event = {
 	picture = GFX_report_event_german_speech#TODO
 
 	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = {
+		tag = USA
+		has_war_with = GER
+		NOT = { is_in_faction_with = EFR }
+		EFR = { exists = yes OR = { controls_province = 7069 controls_province = 7132 controls_province = 1145 } }
+	}
 
-	option = { # start operation torch
+	option = {
 		name = EFR_1942.4.a
+		if = {
+			limit = { NOT = { has_war_with = EFR } }
+			declare_war_on = { target = EFR type = annex_everything }
+		}
+		if = {
+			limit = { has_dlc = "No Step Back" }
+			endsieg_spawn_usa_operation_torch_nsb = yes
+		}
+		else = { endsieg_spawn_usa_operation_torch = yes }
+		if = {
+			limit = { EFR = { is_in_faction = no NOT = { has_war_with = GER } } }
+			GER = { add_to_faction = EFR }
+		}
 		news_event = { id = news_1942.4 days = 1 }
-		declare_war_on = { target = EFR type = annex_everything }
-		USA = {
-				if = {
-					limit = {
-						NOT = {
-							has_dlc = "No Step Back"
-						}
-					}
-					endsieg_spawn_usa_operation_torch = yes
-				}
-				else = {
-					endsieg_spawn_usa_operation_torch_nsb = yes
-				}
-			}
-		GER = { add_to_faction = EFR }
+		GER = { country_event = { id = EFR_1942.5 days = 3 } }
 	}
 }
 
@@ -118,37 +129,48 @@ country_event = {
 	picture = GFX_report_event_german_speech#TODO
 
 	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = {
+		tag = GER
+		has_capitulated = no
+		has_war_with = USA
+		EFR = {
+			exists = yes
+			is_in_faction_with = GER
+			any_owned_state = { endsieg_in_southern_german_sector = yes is_controlled_by = EFR }
+		}
+	}
 
 	option = { #Occupy france completely
 		name = EFR_1942.5.a
 		GER = {
 			if = {
-				limit = { 33 = { is_controlled_by = EFR } }
+				limit = { 33 = { is_owned_and_controlled_by = EFR } }
 				transfer_state = 33
 				33 = { endsieg_assign_anton_state = yes }
 			}
 			if = {
-				limit = { 26 = { is_controlled_by = EFR } }
+				limit = { 26 = { is_owned_and_controlled_by = EFR } }
 				transfer_state = 26
 				26 = { endsieg_assign_anton_state = yes }
 			}
 			if = {
-				limit = { 20 = { is_controlled_by = EFR } }
+				limit = { 20 = { is_owned_and_controlled_by = EFR } }
 				transfer_state = 20
 				20 = { endsieg_assign_anton_state = yes }
 			}
 			if = {
-				limit = { 25 = { is_controlled_by = EFR } }
+				limit = { 25 = { is_owned_and_controlled_by = EFR } }
 				transfer_state = 25
 				25 = { endsieg_assign_anton_state = yes }
 			}
 			if = {
-				limit = { 22 = { is_controlled_by = EFR } }
+				limit = { 22 = { is_owned_and_controlled_by = EFR } }
 				transfer_state = 22
 				22 = { endsieg_assign_anton_state = yes }
 			}
 			if = {
-				limit = { 31 = { is_controlled_by = EFR } }
+				limit = { 31 = { is_owned_and_controlled_by = EFR } }
 				transfer_state = 31
 				31 = { endsieg_assign_anton_state = yes }
 			}
@@ -157,22 +179,16 @@ country_event = {
 				puppet = EFR
 			}
 		}
-		ITA = {
-			if = {
-				limit = { 32 = { is_controlled_by = EFR } }
-				transfer_state = 32
-			}
-			if = {
-				limit = { 735 = { is_controlled_by = EFR } }
-				transfer_state = 735
-			}
-			if = {
-				limit = { 21 = { is_controlled_by = EFR } }
-				transfer_state = 21
-			}
-			if = {
-				limit = { 1 = { is_controlled_by = EFR } }
-				transfer_state = 1
+		if = {
+			limit = { ITA = { exists = yes has_capitulated = no is_in_faction_with = GER } }
+			EFR = {
+				every_owned_state = {
+					limit = {
+						is_controlled_by = EFR
+						OR = { endsieg_in_southern_italian_sector = yes state = 1 }
+					}
+					transfer_state_to = ITA
+				}
 			}
 		}
 		ai_chance = { factor = 100 }
@@ -182,22 +198,16 @@ country_event = {
 		name = EFR_1942.5.b
 		trigger = { EFR = { is_in_faction_with = GER } }
 		puppet = EFR
-		ITA = {
-			if = {
-				limit = { 32 = { is_controlled_by = EFR } }
-				transfer_state = 32
-			}
-			if = {
-				limit = { 735 = { is_controlled_by = EFR } }
-				transfer_state = 735
-			}
-			if = {
-				limit = { 21 = { is_controlled_by = EFR } }
-				transfer_state = 21
-			}
-			if = {
-				limit = { 1 = { is_controlled_by = EFR } }
-				transfer_state = 1
+		if = {
+			limit = { ITA = { exists = yes has_capitulated = no is_in_faction_with = GER } }
+			EFR = {
+				every_owned_state = {
+					limit = {
+						is_controlled_by = EFR
+						OR = { endsieg_in_southern_italian_sector = yes state = 1 }
+					}
+					transfer_state_to = ITA
+				}
 			}
 		}
 		ai_chance = { factor = 0 }

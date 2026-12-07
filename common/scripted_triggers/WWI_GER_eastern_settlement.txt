@@ -7,6 +7,25 @@ WW1_eastern_russian_belligerent = {
 	NOT = { is_in_faction_with = GER }
 }
 
+# The red cession on the reference map, following existing state boundaries.
+WW1_eastern_congress_polish_state = {
+	OR = { state = 10 state = 98 state = 92 state = 90 state = 87 state = 1028 state = 1026 }
+}
+
+WW1_eastern_ceded_frontier_state = {
+	OR = {
+		WW1_eastern_congress_polish_state = yes
+		state = 97 state = 1029 # Bialystok and Suwalki
+		state = 11 state = 189 state = 814 state = 815 state = 784 # Lithuania and Vilnius
+		state = 190 state = 809 state = 808 # Courland, Zemgale and Riga
+	}
+}
+
+WW1_eastern_can_cede_baltic_ports = {
+	WW1_eastern_russian_belligerent = yes
+	any_owned_state = { WW1_eastern_ceded_frontier_state = yes }
+}
+
 # German scope; the focus also unlocks the category in existing campaigns.
 WW1_eastern_settlement_open = {
 	tag = GER
@@ -27,62 +46,170 @@ WW1_eastern_settlement_open = {
 	}
 }
 
+# These phases also recognize proposals queued in saves made before the conference rework.
+WW1_eastern_lesser_offer_valid = {
+	WW1_eastern_russian_belligerent = yes
+	GER = { WW1_eastern_settlement_open = yes has_country_flag = WW1_eastern_offer_pending }
+	OR = {
+		has_country_flag = WW1_eastern_terms_armistice
+		has_country_flag = WW1_eastern_terms_baltic
+		has_country_flag = WW1_eastern_drafting_claims
+		has_country_flag = WW1_eastern_drafting
+		has_country_flag = WW1_eastern_counter_status_quo
+		has_country_flag = WW1_eastern_counter_austria
+		has_country_flag = WW1_eastern_awaiting_vienna
+	}
+}
+
+WW1_eastern_russian_reply_due = {
+	WW1_eastern_lesser_offer_valid = yes
+	OR = { has_country_flag = WW1_eastern_terms_armistice has_country_flag = WW1_eastern_terms_baltic }
+}
+
+WW1_eastern_german_reply_due = {
+	WW1_eastern_lesser_offer_valid = yes
+	OR = {
+		has_country_flag = WW1_eastern_drafting
+		has_country_flag = WW1_eastern_counter_status_quo
+		has_country_flag = WW1_eastern_counter_austria
+	}
+}
+
+# Only Austrian-owned states fully occupied by this Russian delegation can be proposed.
+WW1_eastern_can_claim_austrian_land = {
+	WW1_eastern_russian_belligerent = yes
+	AUH = { exists = yes has_war_with = PREV RUS_ww1_brest_coalition_member = yes }
+	OR = {
+		80 = { is_owned_by = AUH is_fully_controlled_by = PREV }
+		1025 = { is_owned_by = AUH is_fully_controlled_by = PREV }
+		91 = { is_owned_by = AUH is_fully_controlled_by = PREV }
+	}
+}
+
+# Berlin keeps the submitted list. A lost state invalidates the package as a whole.
+WW1_eastern_austrian_claims_valid = {
+	WW1_eastern_can_claim_austrian_land = yes
+	GER = {
+		OR = {
+			has_country_flag = WW1_eastern_claim_80
+			has_country_flag = WW1_eastern_claim_1025
+			has_country_flag = WW1_eastern_claim_91
+		}
+	}
+	OR = { GER = { NOT = { has_country_flag = WW1_eastern_claim_80 } } 80 = { is_owned_by = AUH is_fully_controlled_by = PREV } }
+	OR = { GER = { NOT = { has_country_flag = WW1_eastern_claim_1025 } } 1025 = { is_owned_by = AUH is_fully_controlled_by = PREV } }
+	OR = { GER = { NOT = { has_country_flag = WW1_eastern_claim_91 } } 91 = { is_owned_by = AUH is_fully_controlled_by = PREV } }
+}
+
+WW1_eastern_claim_selection_due = {
+	WW1_eastern_lesser_offer_valid = yes
+	has_country_flag = WW1_eastern_drafting_claims
+}
+
+WW1_eastern_vienna_reply_due = {
+	WW1_eastern_lesser_offer_valid = yes
+	has_country_flag = WW1_eastern_awaiting_vienna
+}
+
+WW1_eastern_baltic_offer_supported = {
+	WW1_eastern_can_cede_baltic_ports = yes
+	GER = { WW1_eastern_baltic_advance = yes }
+}
+
+# Only a proposal held by a current enemy can occupy Berlin's negotiating slot.
+WW1_eastern_lesser_offer_outstanding = {
+	has_country_flag = WW1_eastern_offer_pending
+	OR = {
+		RIE = { WW1_eastern_lesser_offer_valid = yes }
+		SOV = { WW1_eastern_lesser_offer_valid = yes }
+	}
+}
+
+WW1_eastern_manual_conference_delegate = {
+	has_country_flag = RUS_ww1_brest_advance_authorized
+	has_country_flag = RUS_ww1_brest_queued
+	RUS_ww1_brest_ready = yes
+}
+
+WW1_eastern_manual_reply_due = {
+	WW1_eastern_manual_conference_delegate = yes
+	has_country_flag = RUS_ww1_brest_offer_received
+	GER = { has_country_flag = WW1_eastern_conference_live }
+}
+
 WW1_eastern_can_send_terms = {
-	NOT = { has_country_flag = WW1_eastern_offer_pending }
+	# A takeover that already released SOV must finish before either government signs.
+	NOT = { AND = { has_global_flag = RUS_ww1_october_takeover_pending country_exists = SOV country_exists = RIE } }
+	NOT = { has_country_flag = WW1_eastern_conference_live }
+	WW1_eastern_lesser_offer_outstanding = no
 	NOT = { has_country_flag = WW1_eastern_talks_suspended }
 	NOT = {
 		any_country = {
 			WW1_eastern_russian_belligerent = yes
 			has_country_flag = RUS_ww1_brest_queued
-			NOT = { has_country_flag = { flag = RUS_ww1_brest_queued days > 30 } }
-		}
-	}
-}
-
-WW1_eastern_holds_city = {
-	OR = {
-		controls_province = $CITY$
-		any_country = {
-			controls_province = $CITY$
 			OR = {
-				is_subject_of = GER
-				AND = {
-					is_in_faction_with = GER
-					has_war_together_with = GER
-				}
+				has_country_flag = RUS_ww1_brest_advance_authorized
+				NOT = { has_country_flag = { flag = RUS_ww1_brest_queued days > 30 } }
 			}
 		}
 	}
 }
 
-WW1_eastern_initial_advance = {
+WW1_eastern_friendly_controller = {
 	OR = {
-		WW1_eastern_holds_city = { CITY = 3544 } # Warsaw
-		WW1_eastern_holds_city = { CITY = 3320 } # Vilnius
+		tag = GER
+		is_subject_of = GER
+		AND = {
+			is_in_faction_with = GER
+			has_war_together_with = GER
+		}
+	}
+}
+
+WW1_eastern_holds_warsaw = {
+	any_country = {
+		controls_province = 3544
+		WW1_eastern_friendly_controller = yes
+	}
+}
+
+WW1_eastern_holds_vilnius = {
+	any_country = {
+		controls_province = 3320
+		WW1_eastern_friendly_controller = yes
+	}
+}
+
+WW1_eastern_holds_riga = {
+	any_country = {
+		controls_province = 9340
+		WW1_eastern_friendly_controller = yes
+	}
+}
+
+WW1_eastern_holds_minsk = {
+	any_country = {
+		controls_province = 11370
+		WW1_eastern_friendly_controller = yes
+	}
+}
+
+WW1_eastern_holds_kyiv = {
+	any_country = {
+		controls_province = 525
+		WW1_eastern_friendly_controller = yes
 	}
 }
 
 WW1_eastern_baltic_advance = {
-	WW1_eastern_holds_city = { CITY = 3544 }
-	WW1_eastern_holds_city = { CITY = 9340 } # Riga
+	WW1_eastern_holds_warsaw = yes
+	WW1_eastern_holds_riga = yes
 }
 
 WW1_eastern_full_advance = {
-	WW1_eastern_holds_city = { CITY = 3544 }
-	WW1_eastern_holds_city = { CITY = 3320 }
-	# Any two of Riga, Minsk and Kyiv.
-	OR = {
-		AND = {
-			WW1_eastern_holds_city = { CITY = 9340 }
-			WW1_eastern_holds_city = { CITY = 11370 }
-		}
-		AND = {
-			WW1_eastern_holds_city = { CITY = 11370 }
-			WW1_eastern_holds_city = { CITY = 525 }
-		}
-		AND = {
-			WW1_eastern_holds_city = { CITY = 525 }
-			WW1_eastern_holds_city = { CITY = 9340 }
-		}
-	}
+	WW1_eastern_holds_warsaw = yes
+	WW1_eastern_holds_vilnius = yes
+	WW1_eastern_holds_riga = yes
+	WW1_eastern_holds_minsk = yes
+	WW1_eastern_holds_kyiv = yes
 }

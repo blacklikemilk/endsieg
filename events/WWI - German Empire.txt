@@ -784,7 +784,7 @@ country_event = {
 		}
 		set_global_flag = WW1_agadir_morocco_congo_agreement_signed
 		set_global_flag = GE1_agadir_settlement_resolved
-		clr_global_flag = GE1_agadir_crisis_pending
+		WW1_agadir_close_crisis = yes
 	}
 }
 
@@ -810,7 +810,7 @@ country_event = {
 	option = {
 		name = ww1_germany.264.a
 		set_global_flag = GE1_agadir_settlement_resolved
-		clr_global_flag = GE1_agadir_crisis_pending
+		WW1_agadir_close_crisis = yes
 	}
 }
 
@@ -1241,6 +1241,7 @@ country_event = {
 	is_triggered_only = yes
 	trigger = {
 		tag = GER
+		NOT = { has_global_flag = WW1_eastern_separate_peace_signed }
 		NOT = { has_global_flag = compiegne }
 		NOT = { has_global_flag = versailles }
 	}
@@ -1248,44 +1249,50 @@ country_event = {
 	option = {
 		custom_effect_tooltip = WW1_historical_option_tt
 		name = ww1_germany.31.a
-		news_event = { hours = 6 id = endsieg_news.137 }
-		POL = {
-			transfer_state = 10
-			transfer_state = 98
-			transfer_state = 92
-			transfer_state = 90
-			transfer_state = 87
-			transfer_state = 1028
-			transfer_state = 1026
-		}
-		GER = {
-			if = { limit = { POL = { is_subject = no NOT = { has_war_with = GER } } } puppet = POL }
-			POL = { give_military_access = GER }
-		}
-		POL = {
-			if = { limit = { is_subject_of = GER } set_cosmetic_tag = POL_RKP }
-			load_focus_tree = { tree = generic_focus_ww1 keep_completed = yes }
+		if = {
+			limit = { NOT = { has_global_flag = WW1_eastern_separate_peace_signed } }
+			news_event = { hours = 6 id = endsieg_news.137 }
+			POL = {
+				transfer_state = 10
+				transfer_state = 98
+				transfer_state = 92
+				transfer_state = 90
+				transfer_state = 87
+				transfer_state = 1028
+				transfer_state = 1026
+			}
+			GER = {
+				if = { limit = { POL = { is_subject = no NOT = { has_war_with = GER } } } puppet = POL }
+				POL = { give_military_access = GER }
+			}
+			POL = {
+				if = { limit = { is_subject_of = GER } set_cosmetic_tag = POL_RKP }
+				load_focus_tree = { tree = generic_focus_ww1 keep_completed = yes }
+			}
 		}
 	}
 	option = {
 		name = ww1_germany.31.b
-		news_event = { hours = 6 id = endsieg_news.137 }
-		POL = {
-			transfer_state = 10
-			transfer_state = 98
-			transfer_state = 92
-			transfer_state = 90
-			transfer_state = 87
-		}
-		GER = {
-			if = { limit = { POL = { is_subject = no NOT = { has_war_with = GER } } } puppet = POL }
-			POL = { give_military_access = GER }
-			transfer_state = 1026
-			transfer_state = 1028
-		}
-		POL = {
-			if = { limit = { is_subject_of = GER } set_cosmetic_tag = POL_RKP }
-			load_focus_tree = { tree = generic_focus_ww1 keep_completed = yes }
+		if = {
+			limit = { NOT = { has_global_flag = WW1_eastern_separate_peace_signed } }
+			news_event = { hours = 6 id = endsieg_news.137 }
+			POL = {
+				transfer_state = 10
+				transfer_state = 98
+				transfer_state = 92
+				transfer_state = 90
+				transfer_state = 87
+			}
+			GER = {
+				if = { limit = { POL = { is_subject = no NOT = { has_war_with = GER } } } puppet = POL }
+				POL = { give_military_access = GER }
+				transfer_state = 1026
+				transfer_state = 1028
+			}
+			POL = {
+				if = { limit = { is_subject_of = GER } set_cosmetic_tag = POL_RKP }
+				load_focus_tree = { tree = generic_focus_ww1 keep_completed = yes }
+			}
 		}
 	}
 }
@@ -2493,6 +2500,7 @@ country_event = {
 			limit = { BUL = { WW1_BUL_armistice_context = yes has_war_together_with = GER NOT = { has_war_with = GER } } }
 			BUL = { set_country_flag = WW1_BUL_in_compiegne_settlement }
 		}
+		WW1_record_entente_victors = yes
 		set_global_flag = compiegne
 		BUL = { WW1_BUL_queue_armistice = yes }
 		add_threat = -40
@@ -2521,9 +2529,14 @@ country_event = {
 			set_autonomy = { target = UKR autonomy_state = autonomy_free end_wars = no end_civil_wars = no }
 		}
 		UKR = { if = { limit = { is_in_faction_with = GER } leave_faction = yes } }
+		if = {
+			limit = { WW1_entente_russian_award_active = yes }
+			WW1_restore_russian_poland_and_galicia = yes
+		}
 		# An earlier bookmark may still have Russian ownership under German occupation.
 		every_state = {
 			limit = {
+				WW1_entente_russian_award_active = no
 				OR = { state = 10 state = 98 state = 92 state = 90 state = 87 state = 1028 state = 1026 }
 				SOV = { NOT = { has_country_flag = INT_POL_soviet_victory } }
 				OR = {
@@ -5598,7 +5611,7 @@ country_event = {
 	id = ww1_germany.265
 	title = ww1_germany.265.t
 	desc = ww1_germany.265.d
-	picture = GFX_report_event_home_front
+	picture = GFX_report_event_danish_pleb
 	is_triggered_only = yes
 	trigger = {
 		tag = GER
@@ -5639,7 +5652,7 @@ country_event = {
 	id = ww1_germany.266
 	title = ww1_germany.266.t
 	desc = ww1_germany.266.d
-	picture = GFX_report_event_home_front
+	picture = GFX_report_event_sparta
 	is_triggered_only = yes
 	trigger = {
 		tag = GER
@@ -5670,7 +5683,7 @@ country_event = {
 	id = ww1_germany.267
 	title = ww1_germany.267.t
 	desc = ww1_germany.267.d
-	picture = GFX_report_event_home_front
+	picture = GFX_INT_weimar_rathenau
 	is_triggered_only = yes
 	trigger = {
 		tag = GER
@@ -5702,7 +5715,7 @@ country_event = {
 	id = ww1_germany.268
 	title = ww1_germany.268.t
 	desc = ww1_germany.268.d
-	picture = GFX_report_event_the_military
+	picture = GFX_INT_weimar_hindenburg
 	is_triggered_only = yes
 	trigger = {
 		tag = GER
@@ -5745,7 +5758,7 @@ country_event = {
 	id = ww1_germany.269
 	title = ww1_germany.269.t
 	desc = ww1_germany.269.d
-	picture = GFX_report_event_home_front
+	picture = GFX_report_event_leipzig
 	is_triggered_only = yes
 	trigger = {
 		tag = GER
@@ -5787,7 +5800,7 @@ country_event = {
 	id = ww1_germany.270
 	title = ww1_germany.270.t
 	desc = ww1_germany.270.d
-	picture = GFX_report_event_home_front
+	picture = GFX_report_event_treaty_of_gent
 	is_triggered_only = yes
 	trigger = {
 		tag = GER
@@ -5819,7 +5832,7 @@ country_event = {
 	id = ww1_germany.271
 	title = ww1_germany.271.t
 	desc = ww1_germany.271.d
-	picture = GFX_report_event_home_front
+	picture = GFX_report_event_matthias
 	is_triggered_only = yes
 	trigger = {
 		tag = GER
@@ -5859,7 +5872,7 @@ country_event = {
 	id = ww1_germany.272
 	title = ww1_germany.272.t
 	desc = ww1_germany.272.d
-	picture = GFX_report_event_the_military
+	picture = GFX_report_event_sovietbavaria
 	is_triggered_only = yes
 	trigger = {
 		tag = GER
@@ -5899,7 +5912,7 @@ country_event = {
 	id = ww1_germany.273
 	title = ww1_germany.273.t
 	desc = ww1_germany.273.d
-	picture = GFX_report_event_home_front
+	picture = GFX_INT_weimar_1919_cabinet
 	is_triggered_only = yes
 	trigger = {
 		tag = GER
@@ -5972,7 +5985,7 @@ country_event = {
 	id = ww1_germany.274
 	title = ww1_germany.274.t
 	desc = ww1_germany.274.d
-	picture = GFX_report_event_home_front
+	picture = GFX_report_event_diplomats_arguing
 	is_triggered_only = yes
 	trigger = {
 		tag = GER
@@ -6011,7 +6024,7 @@ country_event = {
 	id = ww1_germany.275
 	title = ww1_germany.275.t
 	desc = ww1_germany.275.d
-	picture = GFX_report_event_home_front
+	picture = GFX_INT_weimar_kapp_putsch
 	is_triggered_only = yes
 	trigger = {
 		tag = GER
@@ -6353,7 +6366,7 @@ news_event = {
 	id = ww1_germany.283
 	title = ww1_germany.283.t
 	desc = ww1_germany.283.d
-	picture = GFX_news_event_generic_parliament
+	picture = GFX_news_event_treaty_of_nurnberg
 	major = yes
 	is_triggered_only = yes
 	option = { name = ww1_germany.283.a }
@@ -6774,5 +6787,34 @@ ENG = { clr_country_flag = EN1_R_entente_policy clr_country_flag = EN1_R_neutral
 		clr_global_flag = GE1_R_AUH_british_truce_refused
 		clr_global_flag = GE1_R_AUH_british_truce_pending
 		add_war_support = 0.01
+	}
+}
+
+# Colours of the parliamentary monarchy
+country_event = {
+	id = ww1_germany.296
+	title = ww1_germany.296.t
+	desc = ww1_germany.296.d
+	picture = GFX_report_event_kapp_putsch
+	is_triggered_only = yes
+	trigger = {
+		tag = GER
+		is_ai = no
+		has_government = democratic
+		has_country_leader = { character = GER_kaiser_wilhelm_ii ruling_only = yes }
+		NOT = { has_country_flag = GE1_RP_ebert_government }
+	}
+
+	option = {
+		name = ww1_germany.296.a
+		set_cosmetic_tag = GER_WW1_imperial_colours
+	}
+	option = {
+		name = ww1_germany.296.b
+		drop_cosmetic_tag = yes
+	}
+	option = {
+		name = ww1_germany.296.c
+		set_cosmetic_tag = GER_WW1_war_ensign
 	}
 }
